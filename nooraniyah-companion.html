@@ -1006,6 +1006,8 @@ function stopForm(t){
     const m=a.slice(k+1,i); if(m.includes(FT)) return a.slice(0,k+1).join('')+m.map(c=>c===FT?F:c).join('')+a.slice(i).join(''); return t; }
   if(a[i]==='ة') return a.slice(0,i).join('')+'ه'+SB;
   if(mk.includes(DAG)||mk.includes(MAD)) return t;           // ends on a long vowel: unchanged
+  // ـً with no alif after it (a hamza: جَزَآءً) is still stopped as a long “aa”, as if the alif were written
+  if(mk.includes(FT)) return a.slice(0,j).join('')+mk.map(c=>c===FT?F:c).join('')+'ا';
   const keep=mk.filter(c=>c===SH), had=mk.some(c=>[F,K,D,FT,KT,DT,SWAW,SYEH].includes(c));
   return had?a.slice(0,j).join('')+keep.join('')+SB:t;
 }
@@ -1673,6 +1675,35 @@ addEventListener('keydown',e=>{
 // Space on a focused word must not also "press" it once the key comes up
 addEventListener('keyup',e=>{ if(e.key!==' '||!e.target.closest) return;
   if(player.hidden?(panel&&cellKey(e)):(e.target.closest('button')&&!e.target.closest('.player'))) e.preventDefault(); });
+
+/* ---------- checks ----------
+   Open the page with ?check and it tests itself, writing PASS/FAIL lines into <pre id="checks"> (tools/check.sh reads them).
+   A check returns true, or a string saying what went wrong; it may be async. Saved settings and the hash are put back after. */
+const CHECKS=[];
+const sameRead=(a,b)=>analyse(a).together===analyse(b).together;
+const stopIs=(w,want)=>{ const got=stopForm(w); return sameRead(got,want)||`${w} → ${got} (${analyse(got).together}), want ${analyse(want).together}`; };
+CHECKS.push(
+  ['stop-vowel',()=>stopForm('نَسۡتَعِينُ').endsWith('نۡ')||stopForm('نَسۡتَعِينُ')],
+  ['stop-tanween-fath-alif',()=>stopIs('أَلۡفَافًا','أَلۡفَافَا')],
+  ['stop-taa-marbuta',()=>{ const a=stopIs('ٱلۡقَارِعَةُ','ٱلۡقَارِعَهۡ'); return a!==true?a:stopIs('لُّمَزَةٍ','لُّمَزَهۡ'); }],
+  ['stop-tanween-damm',()=>stopIs('أَحَدٌ','أَحَدۡ')],
+  ['stop-long-vowel',()=>stopForm('وَٱلضُّحَىٰ')==='وَٱلضُّحَىٰ'||stopForm('وَٱلضُّحَىٰ')],
+  ['stop-hamza-tanween',()=>{ const a=stopIs('جَزَآءً','جَزَآءَا'); return a!==true?a:(/aa$/.test(analyse(stopForm('جَزَآءً')).together)||analyse(stopForm('جَزَآءً')).together); }]
+);
+if(/[?&]check\b/.test(location.search)) addEventListener('load',async()=>{
+  if(document.fonts) await document.fonts.ready;
+  let saved={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); saved[k]=localStorage.getItem(k); } }catch(e){}
+  const hash=location.hash, out=[]; let pass=0;
+  for(const [name,fn] of CHECKS){
+    let r; try{ r=await fn(); }catch(e){ r='threw '+(e&&e.message||e); }
+    if(r===true){ pass++; out.push('PASS '+name); } else out.push('FAIL '+name+': '+r);
+  }
+  out.push(`DONE ${pass}/${CHECKS.length}`);
+  try{ localStorage.clear(); for(const k in saved) localStorage.setItem(k,saved[k]); }catch(e){}
+  history.replaceState(null,'',location.pathname+location.search+hash);
+  const pre=document.createElement('pre'); pre.id='checks'; pre.textContent=out.join('\n'); document.body.prepend(pre);
+  console.log(out.join('\n'));
+});
 })();
 </script>
 <script>
