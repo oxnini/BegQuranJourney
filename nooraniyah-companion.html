@@ -307,12 +307,21 @@ body.tab-rules.pl-on{padding-bottom:0}
 .rcard .rex .say .ar{font-size:1.5rem;line-height:1.7}
 .rcard .at{font-variant-numeric:lining-nums tabular-nums;font-size:.85rem;color:#55513F;border:1px solid #C9BC85;padding:0 5px;line-height:1.5}
 .rcard .say{font-size:.98rem}
+.rcard .rex button{appearance:none;border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0 6px;border-radius:4px;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.rcard .rex button:hover,.rcard .rex button:focus-visible{background:#EFE7C8}
+.rcard .rex button.playing{background:#F1DFA0}
+.rcard .rex li.busy button{opacity:.6}
+.rcard .rex .rw .sp,.rcard .rex .rw .pz{flex:none;width:16px;height:16px;color:var(--b-green)}
+.rcard .rex .rw .pz,.rcard .rex .rw.playing .sp{display:none}
+.rcard .rex .rw.playing .pz{display:block}
+.rcard .rex .rv{padding:0 2px}
+.rcard .rex .rv.playing .at{background:#F1DFA0}
 .rcard .ar{font-size:1.3rem;line-height:1.5}
 .rcard :is(.ar,.at){unicode-bidi:isolate}
 .rcard .rseven{columns:2 10rem;margin:.2rem 0 .4rem;padding-inline-start:1.4rem}
 .rcard .rseven li{break-inside:avoid}
 .rcard .teacher{border-inline-start:3px double var(--b-green);padding:2px 0 2px 12px;margin:.6rem 0}
-.rcard .teacher small{font-family:var(--sans,inherit);text-transform:none;letter-spacing:0;font-weight:400;font-size:.82rem;color:#55513F}
+.rcard .teacher small{font-family:var(--serif);font-variant:normal;text-transform:none;letter-spacing:0;font-weight:400;font-size:.82rem;color:#55513F}
 .rcard .teacher b{font-family:var(--sc);text-transform:lowercase;letter-spacing:.05em;font-size:.95rem;color:var(--b-green)}
 .rcard .teacher p{margin:.15rem 0 0}
 .rcard .added{font-size:.9rem;color:#55513F;font-style:italic}
@@ -1446,6 +1455,27 @@ const RASMA=[[1.04,1.63,'2:258',0,0.12,2.82],[1.13,2.63,'2:245',0,0.12,4.24],[0.
   [0.94,2.56,'13:30',0,0.12,4.59],[0.41,2.26,'18:14',0,0.12,3.43],[2.37,4.07,'18:23',0,0.12,5.72],[0.12,2.38,'18:38',0,0.12,4.12],[2.08,4.71,'27:21',1,0.12,4.95],[1.91,3.14,'76:4',0,0.12,4.97],
   [3.8,5.89,'76:15',1,0.12,6.07],[1.37,3.42,'10:83',0,0.12,4.44],[0.12,1.29,'47:4',0,0.12,4.22],[0.71,2.61,'30:39',0,0.12,3.93]];
 const rasmFile=i=>`audio/rasm${String(i+1).padStart(2,'0')}.mp3`;
+/* Rules & notes examples, cut the same way by tools/cut_rule_audio.py (audio/rule{NN}.mp3): the word with a word either
+   side, never across a pause; at a verse end the clip runs until his voice stops, so the stopping form is heard whole.
+   Same row shape as RASMA. Tap the word to hear it, the verse number to hear it with the words around it. */
+const RULEA=[[1.67,3.08,'2:129',0,0.12,4.69],[0.12,1.8,'76:16',0,0.12,2.58],[1.04,1.63,'2:258',0,0.12,2.81],[1.16,2.46,'33:10',1,0.12,2.46],
+  [1.29,3.32,'76:15',1,0.12,3.32],[0.71,2.43,'1:2',1,0.12,2.43],[1.37,2.93,'1:3',1,0.12,2.93],[1.7,3.32,'1:5',1,0.12,3.32],
+  [2.79,4.9,'78:16',1,0.12,4.9],[2.98,4.68,'78:26',1,0.12,4.68],[0.12,2.28,'101:1',1,0.12,2.28],[1.71,2.97,'104:1',1,0.12,2.97],
+  [1.38,2.14,'112:1',1,0.12,2.14],[0.72,1.7,'106:4',1,0.12,1.7],[0.12,2.05,'93:1',1,0.12,2.05]];
+const ruleFile=i=>`audio/rule${String(i+1).padStart(2,'0')}.mp3`;
+async function playRule(btn){
+  const i=+btn.dataset.a, a=RULEA[i], ph=btn.classList.contains('rv'), li=btn.closest('li');
+  if(btn.classList.contains('playing')){ stopAudio(); btn.classList.remove('playing'); return; }   // a second tap stops
+  btn.removeAttribute('title'); stopAudio(); const tok=playTok; li.classList.add('busy');
+  try{
+    if(!decoder()) throw new Error('no decoder');
+    const url=await clipUrl(ruleFile(i),ph?a[4]:a[0],ph?a[5]:a[1]);
+    if(tok!==playTok) return;
+    hearBtn=btn; btn.classList.add('playing');
+    await playUrl(url,()=>{ btn.classList.remove('playing'); if(hearBtn===btn) hearBtn=null; });
+  }catch(e){ btn.classList.remove('playing'); btn.title=e&&e.name==='NotAllowedError'?'Tap again to play':'Couldn’t load the recording. Tap to retry'; }
+  finally{ li.classList.remove('busy'); }
+}
 async function playRasm(btn){
   const i=+btn.dataset.r, a=RASMA[i], ph=btn.classList.contains('rv'), tr=btn.closest('tr');
   // these buttons show a pause sign while playing, so a second tap stops
@@ -1588,11 +1618,11 @@ const RULES_WASL='An alif with a small <b>ṣād head</b> on top. It only ever c
 const RULECARDS=[
  {id:'letter',title:'On a letter',tiles:[
   {id:'zero-round',mark:'ا۟',label:'Round zero',todo:'Never read this letter, whether you stop or carry on.',
-   ex:[{w:'يَتۡلُوا۟',at:'2:129',say:'yat-luu (no alif)'},{w:'قَوَارِيرَا۟',at:'76:16',say:'qa-waa-rii-ra, read on into the next word'}],
+   ex:[{w:'يَتۡلُوا۟',at:'2:129',a:0,say:'yat-luu (no alif)'},{w:'قَوَارِيرَا۟',at:'76:16',a:1,say:'qa-waa-rii-ra, read on into the next word'}],
    teacher:'The alif with this mark is never pronounced.',
    src:'Madani-print mushaf notes. Words checked on quran.com.'},
   {id:'zero-oval',mark:'ا۠',label:'Oval zero',todo:'Skip the alif when reading on. Say it when you stop.',
-   ex:[{w:'أَنَا۠',at:'2:258',say:'read on: “a-na”, short'},{w:'ٱلظُّنُونَا۠',at:'33:10',say:'end of the verse, stopped: “aẓ-ẓu-nuu-naa”'},{w:'قَوَارِيرَا۠',at:'76:15',say:'end of the verse, stopped: “qa-waa-rii-raa”. The next verse starts with the same word under a round zero: never said.'}],
+   ex:[{w:'أَنَا۠',at:'2:258',a:2,say:'read on: “a-na”, short'},{w:'ٱلظُّنُونَا۠',at:'33:10',a:3,say:'end of the verse, stopped: “aẓ-ẓu-nuu-naa”'},{w:'قَوَارِيرَا۠',at:'76:15',a:4,say:'end of the verse, stopped: “qa-waa-rii-raa”. The next verse starts with the same word under a round zero: never said.'}],
    body:'<p>It comes on <b>seven words</b> only. <span class="ar">أَنَا</span> comes up often, which is why the mark looks common.</p><ol class="rseven">'+
     [['أَنَا۠','everywhere, e.g. 2:258, 26:20'],['لَّـٰكِنَّا۠','18:38'],['ٱلظُّنُونَا۠','33:10'],['ٱلرَّسُولَا۠','33:66'],['ٱلسَّبِيلَا۠','33:67'],['قَوَارِيرَا۠','76:15, the first of the two'],['سَلَـٰسِلَا۠','76:4']]
     .map(([w,at])=>`<li><span class="ar" lang="ar">${w}</span> <span class="at">${at}</span></li>`).join('')+'</ol>'+
@@ -1610,25 +1640,25 @@ const RULECARDS=[
    src:'Lesson 17 (PDF p.23).'}]},
  {id:'stop',title:'When you stop',tiles:[
   {id:'stop-vowel',mark:'ـَ ـُ ـِ',label:'Vowel at the end',todo:'Drop the last vowel: end on a sukoon.',
-   ex:[{w:'ٱلۡعَـٰلَمِينَ',at:'1:2',stop:1},{w:'ٱلرَّحِيمِ',at:'1:3',stop:1},{w:'نَسۡتَعِينُ',at:'1:5',stop:1}],
+   ex:[{w:'ٱلۡعَـٰلَمِينَ',at:'1:2',a:5,stop:1},{w:'ٱلرَّحِيمِ',at:'1:3',a:6,stop:1},{w:'نَسۡتَعِينُ',at:'1:5',a:7,stop:1}],
    body:'<p>Standard tajweed: a long vowel just before it may be stretched to 2, 4 or 6 counts.</p>',
    teacher:'You pause on a sukoon: you don’t say the last fatha, damma or kasra. A final waw with a fatha ends on just the w sound.',
    src:'From class. Verse ends from al-Fātiḥa.'},
   {id:'stop-fath',mark:'ـًا',label:'Double fatha',todo:'Say a long “aa” (2 counts), not “an”.',
-   ex:[{w:'أَلۡفَافًا',at:'78:16',stop:1},{w:'وِفَاقًا',at:'78:26',stop:1}],
+   ex:[{w:'أَلۡفَافًا',at:'78:16',a:8,stop:1},{w:'وِفَاقًا',at:'78:26',a:9,stop:1}],
    body:()=>`<p>The same when there is no alif after it, on a hamza: <span class="ar" lang="ar">جَزَآءً</span> → <span class="ar" lang="ar">${stopForm('جَزَآءً')}</span> “${analyse(stopForm('جَزَآءً')).together}” (78:26, if you stopped there). On a closed taa it is different: see <a href="#rules-stop-taa">ة</a>.</p>`,
    teacher:'A double fatha becomes one fatha with a stretch, like an alif.',
    src:'From class.'},
   {id:'stop-taa',mark:'ـة',label:'Closed taa',todo:'Say it as h: ه with a sukoon.',
-   ex:[{w:'ٱلۡقَارِعَةُ',at:'101:1',stop:1},{w:'لُّمَزَةٍ',at:'104:1',stop:1}],
+   ex:[{w:'ٱلۡقَارِعَةُ',at:'101:1',a:10,stop:1},{w:'لُّمَزَةٍ',at:'104:1',a:11,stop:1}],
    body:'<p>With a tanween too, even a double fatha: <span class="ar">ةً</span> becomes h, not “aa”.</p>',
    teacher:'A closed taa (taa marbūṭa) changes to a haa with a sukoon.',
    src:'From class.'},
   {id:'stop-damm-kasr',mark:'ـٌ ـٍ',label:'Double damma or kasra',todo:'Drop the n and the vowel: end on a sukoon.',
-   ex:[{w:'أَحَدٌ',at:'112:1',stop:1},{w:'خَوۡفٍۭ',at:'106:4',stop:1}],
+   ex:[{w:'أَحَدٌ',at:'112:1',a:12,stop:1},{w:'خَوۡفٍۭ',at:'106:4',a:13,stop:1}],
    added:true,src:'Standard tajweed.'},
   {id:'stop-long',mark:'ـَا',label:'Long vowel',todo:'Keep the long vowel as it is.',
-   ex:[{w:'وَٱلضُّحَىٰ',at:'93:1',stop:1}],
+   ex:[{w:'وَٱلضُّحَىٰ',at:'93:1',a:14,stop:1}],
    body:'<p>A word that ends on <span class="ar">ا و ى</span> as a long vowel ends the same way whether you stop or carry on.</p>',
    added:true,src:'Standard tajweed.'}]},
  {id:'between',title:'Between words',tiles:[
@@ -1648,9 +1678,14 @@ const RULECARDS=[
    ex:[],body:'<p>In the mushaf it is a circle holding the verse number <span class="ar">۝</span>. The book prints a small circle <span class="vend"></span> in Lesson 17. The circle itself is not read. When you stop here, the rules under “When you stop” apply.</p>',src:'Lesson 17 (PDF p.23–25).'}]}
 ];
 function rexHTML(e){
-  let say=e.say;
-  if(e.stop){ const st=stopForm(e.w); say=`<span class="ar" lang="ar">${esc(e.w)}</span> → <span class="ar" lang="ar">${esc(st)}</span> “${esc(analyse(st).together)}”`; }
-  return `<li>${e.stop?'':`<span class="ar w" lang="ar">${esc(e.w)}</span> `}<span class="at">${e.at}</span>${say?` <span class="say">${e.stop?say:esc(say)}</span>`:''}</li>`;
+  const st=e.stop&&stopForm(e.w);
+  const word=e.stop?`<span class="ar" lang="ar">${esc(e.w)}</span> → <span class="ar" lang="ar">${esc(st)}</span>`:`<span class="ar w" lang="ar">${esc(e.w)}</span>`;
+  const say=e.stop?`“${esc(analyse(st).together)}”`:e.say?esc(e.say):'';
+  if(e.a==null) return `<li>${word} <span class="at">${e.at}</span>${say?` <span class="say">${say}</span>`:''}</li>`;
+  const au=RULEA[e.a], how=au[3]?'where he stops on it':'read on';
+  return `<li><button type="button" class="rw" data-a="${e.a}" aria-label="Hear ${esc(e.w)}, ${how}">${ICON}${word}</button>`+
+    `<button type="button" class="rv" data-a="${e.a}" aria-label="Hear ${esc(e.w)} with the words around it, ${e.at}"><span class="at">${e.at}</span></button>`+
+    `${say?`<span class="say">${say}</span>`:''}</li>`;
 }
 function rcardHTML(t){
   const body=typeof t.body==='function'?t.body():t.body;
@@ -1834,6 +1869,7 @@ function place(){
 }
 document.getElementById('main').addEventListener('click',e=>{
   const hb=e.target.closest('.hear-btn'); if(hb){ playClip(hb); return; }
+  const rp=e.target.closest('.rcard .rw,.rcard .rv'); if(rp){ playRule(rp); return; }
   const rb=e.target.closest('.rw,.rv'); if(rb){ playRasm(rb); return; }
   if(e.target.closest('.expand .x')){ const c=current; closePanel(); c&&c.focus(); return; }
   const pa=e.target.closest('.playall'); if(pa){ plOpen(+pa.dataset.n); return; }
@@ -1979,6 +2015,29 @@ CHECKS.push(
     $('#rules-stop-taa').click(); await frame(); return ok||'stop-taa card hidden='+$('#card-stop-taa').hidden; }],
   ['rnav-targets',()=>{ const miss=[...document.querySelectorAll('#rnav a')].map(a=>a.getAttribute('href').slice(1)).filter(id=>!document.getElementById(id));
     return !miss.length||'no element for: '+miss.join(', '); }]
+);
+/* Husary audio for the zero and stopping examples */
+const audioTiles=()=>RULECARDS.flatMap(g=>g.tiles).filter(t=>/^(zero|stop)-/.test(t.id));
+CHECKS.push(
+  ['rule-audio-wired',()=>{ const bad=audioTiles().flatMap(t=>t.ex.filter(e=>e.a==null||!RULEA[e.a]).map(e=>t.id+' '+e.at));
+    const btns=document.querySelectorAll('.rcard button.rw').length, n=audioTiles().reduce((k,t)=>k+t.ex.length,0);
+    return (!bad.length&&btns===n)||`no clip for: ${bad.join(', ')}; ${btns} buttons for ${n} examples`; }],
+  ['rule-files-in-sw',async()=>{ if(location.protocol==='file:') return true;   // fetch is blocked under file://; run over http to check
+    const sw=await (await fetch('sw.js',{cache:'no-store'})).text(); const miss=RULEA.map((_,i)=>ruleFile(i)).filter(f=>!sw.includes('./'+f));
+    return (!miss.length&&/VERSION='nq-16'/.test(sw))||'not in sw.js: '+miss.join(' ')+(/nq-16/.test(sw)?'':' · VERSION is not nq-16'); }],
+  ['rule-clips-load',async()=>{ if(location.protocol==='file:') return true;   // the mp3s can't be fetched under file://
+    // headless Chrome never finishes decodeAudioData, so this checks each file loads and is an mp3; ffprobe checks lengths
+    const bad=[]; for(let i=0;i<RULEA.length;i++){ try{ const r=await fetch(ruleFile(i)); const b=new Uint8Array(await r.arrayBuffer());
+      const mp3=(b[0]===0x49&&b[1]===0x44&&b[2]===0x33)||(b[0]===0xFF&&(b[1]&0xE0)===0xE0);
+      if(!r.ok||b.length<4000||!mp3) bad.push(ruleFile(i)+' '+r.status+' '+b.length+'B'); }catch(e){ bad.push(ruleFile(i)+' '+(e&&e.message)); } }
+    return !bad.length||'did not load: '+bad.join(', '); }],
+  ['audio-stops-on-switch',async()=>{ const realClip=clipUrl, realPlay=playUrl; let played=0, stopped=0; const realStop=stopAudio;
+    clipUrl=async()=>'data:audio/wav;base64,'; playUrl=()=>{ played++; return Promise.resolve(); };
+    try{ await tabTo('rules'); openCard('zero-oval'); const b=$('#card-zero-oval button.rw'); b.click(); await frame(); await frame();
+      const was=b.classList.contains('playing'); showView('book'); await frame();
+      const left=document.querySelectorAll('.rw.playing').length;
+      return (played===1&&was&&!left)||`played ${played}, button showed playing=${was}, still playing after switch: ${left}`;
+    } finally { clipUrl=realClip; playUrl=realPlay; closeCard(); } }]
 );
 if(/[?&]check\b/.test(location.search)) addEventListener('load',async()=>{
   if(document.fonts) await document.fonts.ready;
