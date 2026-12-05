@@ -584,7 +584,7 @@ body.pl-on{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 <header class="top wrap">
   <div class="ar">القَاعِدَةُ النُّورَانِيَّة</div>
   <h1>Nooraniyah Companion</h1>
-  <p>All 17 lessons, retyped in the book’s own colours with English labels. Tap any letter or word and its spelling opens right underneath, the way the teacher reads it: letter name, mark, sound, then the whole word.</p>
+  <p>All 17 lessons, retyped in the book’s own colours with English labels. Tap any letter or word and its spelling opens right underneath, the way the teacher reads it: letter name, mark, sound, then the whole word. The <a href="#rules">Rules &amp; notes</a> tab is for reading the Quran itself: tap a mark you see, or the ending you are about to stop on, and hear al-Husary read examples.</p>
   <p><a class="lnk" href="https://quranclasses.net/wp-content/uploads/2018/03/qurany-qaeda.pdf" target="_blank" rel="noopener">Open the book (PDF) <small>28 pages · quranclasses.net</small></a></p>
   <p class="credit">Each lesson links to a track of the book read by its author, Sheikh Muhammad Nur Haqqani (<a href="https://archive.org/details/al-qaida-al-nooraniah-hakkani" target="_blank" rel="noopener">all 17 tracks on archive.org</a>).</p>
 </header>
@@ -1981,7 +1981,7 @@ CHECKS.push(
   ['player-hidden-in-rules',async()=>{ const p=$('#player'), was=p.hidden; p.hidden=false;
     await tabTo('rules'); const inRules=shown(p); await tabTo('book'); const inBook=shown(p); p.hidden=was;
     return (!inRules&&inBook)||`player shown in rules=${inRules}, in book=${inBook}`; }],
-  ['no-rules-links-left',()=>{ const bad=[...document.querySelectorAll('a[href="#rules"]')].filter(a=>!a.closest('.tabs'));
+  ['no-rules-links-left',()=>{ const bad=[...document.querySelectorAll('a[href="#rules"]')].filter(a=>!a.closest('.tabs,header.top'));   // the header names the tab on purpose
     const kr=document.querySelectorAll('#lessonsout a[href="#keyrules"]').length;
     return (!bad.length&&kr>=2)||`${bad.length} old #rules links, ${kr} links to #keyrules in the lessons`; }],
   ['book-scroll-restored',async()=>{ await go('#lesson-9'); const before=$('#lesson-9').getBoundingClientRect().top;
