@@ -2028,7 +2028,7 @@ CHECKS.push(
     return (!bad.length&&btns===n)||`no clip for: ${bad.join(', ')}; ${btns} buttons for ${n} examples`; }],
   ['rule-files-in-sw',async()=>{ if(location.protocol==='file:') return true;   // fetch is blocked under file://; run over http to check
     const sw=await (await fetch('sw.js',{cache:'no-store'})).text(); const miss=RULEA.map((_,i)=>ruleFile(i)).filter(f=>!sw.includes('./'+f));
-    return (!miss.length&&/VERSION='nq-16'/.test(sw))||'not in sw.js: '+miss.join(' ')+(/nq-16/.test(sw)?'':' · VERSION is not nq-16'); }],
+    return (!miss.length&&/VERSION='nq-17'/.test(sw))||'not in sw.js: '+miss.join(' ')+(/nq-17/.test(sw)?'':' · VERSION is not nq-17'); }],
   ['rule-clips-load',async()=>{ if(location.protocol==='file:') return true;   // the mp3s can't be fetched under file://
     // headless Chrome never finishes decodeAudioData, so this checks each file loads and is an mp3; ffprobe checks lengths
     const bad=[]; for(let i=0;i<RULEA.length;i++){ try{ const r=await fetch(ruleFile(i)); const b=new Uint8Array(await r.arrayBuffer());
