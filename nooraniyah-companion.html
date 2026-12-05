@@ -1463,7 +1463,8 @@ const rasmFile=i=>`audio/rasm${String(i+1).padStart(2,'0')}.mp3`;
 const RULEA=[[1.67,6.97,'2:129',0,0.12,6.97],[0.12,8.07,'76:16',0,0.12,8.07],[1.04,4.97,'2:258',0,0.12,4.97],[1.16,2.93,'33:10',1,0.12,2.93],
   [1.29,3.79,'76:15',1,0.12,3.79],[0.71,2.9,'1:2',1,0.12,2.9],[1.37,3.4,'1:3',1,0.12,3.4],[1.7,3.79,'1:5',1,0.12,3.79],
   [2.79,5.37,'78:16',1,0.12,5.37],[2.98,5.15,'78:26',1,0.12,5.15],[0.12,2.75,'101:1',1,0.12,2.75],[1.71,3.44,'104:1',1,0.12,3.44],
-  [1.38,2.61,'112:1',1,0.12,2.61],[0.72,2.17,'106:4',1,0.12,2.17],[0.12,2.52,'93:1',1,0.12,2.52]];
+  [1.38,2.61,'112:1',1,0.12,2.61],[0.72,2.17,'106:4',1,0.12,2.17],[0.12,2.52,'93:1',1,0.12,2.52],
+  [2.0,6.29,'92:8',0,0.12,6.29],[2.16,7.64,'96:15',0,0.12,7.64],[0.12,4.79,'1:2',0,0.12,4.79],[0.12,2.22,'89:1',1,0.12,2.22]];
 const ruleFile=i=>`audio/rule${String(i+1).padStart(2,'0')}.mp3`;
 async function playRule(btn){
   const i=+btn.dataset.a, a=RULEA[i], ph=btn.classList.contains('rv'), li=btn.closest('li');
@@ -1633,11 +1634,11 @@ const RULECARDS=[
    check:'how she wants you to stop on <span class="ar">سَلَـٰسِلَا</span> (76:4): with the alif or without. And whether she said the alif is “usually not said” about <span class="ar">أَنَا</span> only: four of the seven (33:10, 33:66, 33:67, 76:15) end a verse, where you would normally stop and say it.',
    src:'Madani-print mushaf notes. The seven words checked on quran.com, 5 Dec 2026.'},
   {id:'wasl-alif',mark:'ٱ',label:'Joining alif',todo:'Say it only when you start on this word. Skip it when carrying on.',
-   ex:[{w:'ٱلۡحَمۡدُ',at:'1:2',say:'starting here: “al-ḥam-du”'},{w:'وَٱلۡفَجۡرِ',at:'89:1',say:'carried on from وَ: “wal-faj-ri”'}],
+   ex:[{w:'ٱلۡحَمۡدُ',next:'لِلَّهِ رَبِّ ٱلۡعَـٰلَمِينَ',at:'1:2',a:17,say:'starting here: “al-ḥam-du”'},{w:'وَٱلۡفَجۡرِ',at:'89:1',a:18,say:'carried on from وَ: “wal-fajr”, stopped at the verse end'}],
    body:`<p>${RULES_WASL}</p>`,
    src:'Lesson 11 (PDF p.17–19).'},
   {id:'small-meem',mark:'نۢ',label:'Small meem',todo:'Say the n as an m, with a nasal hum (iqlāb).',
-   ex:[{w:'مَنۢ بَخِلَ',at:'92:8',say:'“mam ba-khi-la”'}],
+   ex:[{w:'مَنۢ',next:'بَخِلَ وَٱسۡتَغۡنَىٰ',at:'92:8',a:15,say:'“mam ba-khi-la”'},{w:'لَنَسۡفَعَۢا',next:'بِٱلنَّاصِيَةِ',at:'96:15',a:16,say:'with a tanween: “la-nas-fa-ʿam bin-naa-ṣi-ya”'}],
    body:'<p>It sits on a noon, or with a tanween, when the next letter is <span class="ar">ب</span>. The teacher spells it “Meem fatha, Meem sukoon <b>mam</b>”.</p>',
    src:'Lesson 17 (PDF p.23).'}]},
  {id:'stop',title:'When you stop',tiles:[
@@ -2020,15 +2021,15 @@ CHECKS.push(
   ['rnav-targets',()=>{ const miss=[...document.querySelectorAll('#rnav a')].map(a=>a.getAttribute('href').slice(1)).filter(id=>!document.getElementById(id));
     return !miss.length||'no element for: '+miss.join(', '); }]
 );
-/* Husary audio for the zero and stopping examples */
-const audioTiles=()=>RULECARDS.flatMap(g=>g.tiles).filter(t=>/^(zero|stop)-/.test(t.id));
+/* Husary audio for the zero, joining alif, small meem and stopping examples */
+const audioTiles=()=>RULECARDS.flatMap(g=>g.tiles).filter(t=>/^(zero|stop)-|^(wasl-alif|small-meem)$/.test(t.id));
 CHECKS.push(
   ['rule-audio-wired',()=>{ const bad=audioTiles().flatMap(t=>t.ex.filter(e=>e.a==null||!RULEA[e.a]).map(e=>t.id+' '+e.at));
     const btns=document.querySelectorAll('.rcard button.rw').length, n=audioTiles().reduce((k,t)=>k+t.ex.length,0);
     return (!bad.length&&btns===n)||`no clip for: ${bad.join(', ')}; ${btns} buttons for ${n} examples`; }],
   ['rule-files-in-sw',async()=>{ if(location.protocol==='file:') return true;   // fetch is blocked under file://; run over http to check
     const sw=await (await fetch('sw.js',{cache:'no-store'})).text(); const miss=RULEA.map((_,i)=>ruleFile(i)).filter(f=>!sw.includes('./'+f));
-    return (!miss.length&&/VERSION='nq-17'/.test(sw))||'not in sw.js: '+miss.join(' ')+(/nq-17/.test(sw)?'':' · VERSION is not nq-17'); }],
+    return (!miss.length&&/VERSION='nq-18'/.test(sw))||'not in sw.js: '+miss.join(' ')+(/nq-18/.test(sw)?'':' · VERSION is not nq-18'); }],
   ['rule-clips-load',async()=>{ if(location.protocol==='file:') return true;   // the mp3s can't be fetched under file://
     // headless Chrome never finishes decodeAudioData, so this checks each file loads and is an mp3; ffprobe checks lengths
     const bad=[]; for(let i=0;i<RULEA.length;i++){ try{ const r=await fetch(ruleFile(i)); const b=new Uint8Array(await r.arrayBuffer());
