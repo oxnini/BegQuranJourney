@@ -1371,20 +1371,23 @@ const RASM=[['أَنَا۠','أَنَ','everywhere'],['يَبۡصُۜطُ','يَ
   ['مَلَإِي۟هِ','مَلَئِهِ','everywhere'],['ثَمُودَا۟','ثَمُودَ','11:68'],['لِتَتۡلُوَا۟','لِتَتۡلُوَ','13:30'],['لَن نَّدۡعُوَا۟','لَن نَّدۡعُوَ','18:14'],
   ['لِشَا۟ىۡءٍ','لِشَىۡءٍ','18:23'],['لَٰكِنَّا۠','لَٰكِنَّ','18:38'],['لَأَا۟ذۡبَحَنَّهُۥ','لَأَذۡبَحَنَّهُۥ','27:21'],['سَلَٰسِلَا۠','سَلَاسِلَ','76:4'],
   ['قَوَارِيرَا۠','قَوَارِيرَ','76:15'],['وَمَلَإِي۟هِمۡ','وَمَلَئِهِمۡ','10:83'],['لِيَبۡلُوَا۟','لِيَبۡلُوَ','47:4'],['لِيَرۡبُوَا۟','لِيَرۡبُوَ','30:39']];
-/* Audio for the table: Sheikh al-Husary's teaching recitation (al-Muʿallim, everyayah.com via quran.com's word timings),
-   one file per row (audio/rasm{NN}.mp3) holding the breath the word is read in. RASMA[row] = [word start, word end] in that file,
-   cut points moved to the quietest moment within 120 ms of quran.com's timing; the verse it is heard in; 1 = he stops on the word,
-   so you hear its stopping form (a stop changes the ending: بَسۡطَهۡ; قَوَارِيرَا keeps its alif). */
-const RASMA=[[8.63,9.22,'2:258'],[2.71,4.21,'2:245'],[0.18,1.62,'3:144'],[14.08,15.2,'7:69',1],[11.31,12.95,'7:103'],[3.67,4.86,'11:68'],
-  [13.7,15.32,'13:30'],[0.57,2.42,'18:14'],[3.31,5.01,'18:23'],[0.14,2.4,'18:38'],[6.58,9.21,'27:21',1],[5.67,6.9,'76:4'],
-  [12.05,14.14,'76:15',1],[22.86,24.91,'10:83'],[0.29,1.46,'47:4'],[5.21,7.11,'30:39']];
+/* Audio for the table: Sheikh al-Husary's teaching recitation (al-Muʿallim, everyayah.com via quran.com's word timings).
+   One short file per row (audio/rasm{NN}.mp3): the word with a word either side, as he reads it in the verse (never across a pause),
+   so the green column is heard as read on. RASMA[row] = [word start, word end, verse, 1 if he stops on the word (you hear its
+   stopping form: بَسۡطَهۡ; قَوَارِيرَا keeps its alif), phrase start, phrase end], in seconds in that file; cut points moved to the
+   quietest moment within 120 ms of quran.com's timing. */
+const RASMA=[[1.04,1.63,'2:258',0,0.12,2.82],[1.13,2.63,'2:245',0,0.12,4.24],[0.12,1.56,'3:144',0,0.12,3.0],[1.51,2.63,'7:69',1,0.12,2.83],[1.11,2.75,'7:103',0,0.12,4.05],[1.41,2.6,'11:68',0,0.12,3.85],
+  [0.94,2.56,'13:30',0,0.12,4.59],[0.41,2.26,'18:14',0,0.12,3.43],[2.37,4.07,'18:23',0,0.12,5.72],[0.12,2.38,'18:38',0,0.12,4.12],[2.08,4.71,'27:21',1,0.12,4.95],[1.91,3.14,'76:4',0,0.12,4.97],
+  [3.8,5.89,'76:15',1,0.12,6.07],[1.37,3.42,'10:83',0,0.12,4.44],[0.12,1.29,'47:4',0,0.12,4.22],[0.71,2.61,'30:39',0,0.12,3.93]];
 const rasmFile=i=>`audio/rasm${String(i+1).padStart(2,'0')}.mp3`;
 async function playRasm(btn){
-  const i=+btn.dataset.r, a=RASMA[i], whole=btn.classList.contains('rv'), tr=btn.closest('tr');
+  const i=+btn.dataset.r, a=RASMA[i], ph=btn.classList.contains('rv'), tr=btn.closest('tr');
+  // these buttons show a pause sign while playing, so a second tap stops
+  if(btn.classList.contains('playing')){ stopAudio(); btn.classList.remove('playing'); return; }
   btn.removeAttribute('title'); stopAudio(); const tok=playTok; tr.classList.add('busy');
   try{
     if(!decoder()) throw new Error('no decoder');
-    const url=await clipUrl(rasmFile(i),whole?0:a[0],whole?999:a[1]);
+    const url=await clipUrl(rasmFile(i),ph?a[4]:a[0],ph?a[5]:a[1]);
     if(tok!==playTok) return;
     hearBtn=btn; btn.classList.add('playing');
     await playUrl(url,()=>{ btn.classList.remove('playing'); if(hearBtn===btn) hearBtn=null; });
@@ -1395,10 +1398,10 @@ function rasmHTML(){
   const hd=`<tr><th><span lang="ar">رَقَم</span><i>No.</i></th><th class="w"><span lang="ar">طَرِيقَةُ الكِتَابَةِ</span><i>Written</i></th><th class="r"><span lang="ar">طَرِيقَةُ القِرَاءَةِ</span><i>Read</i></th><th><span lang="ar">السُّورَةُ وَالآيَةُ</span><i>Sūra:āya</i></th></tr>`;
   const half=(a,o)=>`<table><thead>${hd}</thead><tbody>${a.map(([w,r,at],i)=>{ const j=o+i, au=RASMA[j], st=au[3]?', where he stops on it':'';
     const heard=at.startsWith(au[2])?'':`<small>heard in ${au[2]}</small>`;
-    return `<tr><td class="n">${j+1}</td><td class="w"><button type="button" class="rw" data-r="${j}" lang="ar" aria-label="${esc(r)}: hear it read${st}">${w}</button></td><td class="r"><button type="button" class="rw" data-r="${j}" lang="ar" aria-label="${esc(r)}: hear it read${st}">${r}</button></td><td class="at"><button type="button" class="rv" data-r="${j}" aria-label="Hear ${esc(r)} in its verse, ${au[2]}">${ICON}<span>${at}</span>${heard}</button></td></tr>`; }).join('')}</tbody></table>`;
+    return `<tr><td class="n">${j+1}</td><td class="w"><button type="button" class="rw" data-r="${j}" lang="ar" aria-label="${esc(r)}: hear it read${st}">${w}</button></td><td class="r"><button type="button" class="rw" data-r="${j}" lang="ar" aria-label="${esc(r)}: hear it read${st}">${r}</button></td><td class="at"><button type="button" class="rv" data-r="${j}" aria-label="Hear ${esc(r)} with the words around it, ${au[2]}">${ICON}<span>${at}</span>${heard}</button></td></tr>`; }).join('')}</tbody></table>`;
   return `<div class="rbook"><p class="rhead" lang="ar">الكَلِمَاتُ القُرۡآنِيَّةُ الَّتِي تُكۡتَبُ وَفۡقَ رَسۡمِ المُصۡحَفِ بِطَرِيقَةٍ بَيۡنَمَا تُقۡرَأُ بِطَرِيقَةٍ مُخۡتَلِفَةٍ.</p>
     <p class="rsub">“Quranic words written one way in the Mushaf’s spelling, but read another way.” <b class="w">Red</b> is how it is written, <b class="r">green</b> is how you say it.</p>
-    <p class="rsub">Tap a word to hear it, or the verse number to hear it in its verse. <span class="by">Sheikh al-Husary, teaching recitation</span></p>
+    <p class="rsub">Tap a word to hear it, or the verse number to hear it with the words around it. Tap again to stop. <span class="by">Sheikh al-Husary, teaching recitation</span></p>
     <div class="rgrid">${half(RASM.slice(0,8),0)}${half(RASM.slice(8),8)}</div>
     <p class="rsub rnote">In 4, 11 and 13 he stops on the word, so you hear how it ends when you stop. That is why 13 keeps its alif: the upright oval <span class="ar">ـ۠</span> means the letter is said only when you stop.</p></div>`;
 }
