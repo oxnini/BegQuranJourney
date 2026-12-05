@@ -278,6 +278,45 @@ body.tab-rules nav.lessons .rlinks{display:flex;flex:1}
 body.tab-rules .player{display:none}
 body.tab-rules.pl-on{padding-bottom:0}
 @media (max-width:760px){ nav.lessons a.rl{flex:1 0 auto;min-height:44px;padding:0 10px;font-size:.95rem} nav.lessons a.rl .long{display:none} }
+/* "What do you see?": a grid of marks laid out like the symbol table, one card open at a time under its row */
+#rgridsec .lede{margin-top:-.2rem}
+.rgroup+.rgroup{margin-top:18px}
+.rgroup h3{font-family:var(--sc);text-transform:lowercase;letter-spacing:.05em;font-size:1.1rem;margin:0 0 6px;color:var(--b-green)}
+.rgroup{scroll-margin-top:calc(var(--navh,56px) + 12px)}
+.rtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));padding:1px 0 0 1px}
+@media (min-width:761px){.rtiles{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
+.rtile{appearance:none;border:1px solid var(--grid);border-radius:0;margin:-1px 0 0 -1px;font:inherit;cursor:pointer;
+  background:repeating-linear-gradient(90deg,var(--stripe) 0 2px,transparent 2px 6px),var(--paper);color:var(--b-ink);
+  min-height:100px;padding:4px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;scroll-margin-top:calc(var(--navh,56px) + 8px)}
+.rtile .rmk{font-family:var(--ar);font-size:2.5rem;line-height:1.7;direction:rtl;white-space:nowrap;overflow:visible}
+#rules-between .rtile .rmk{font-size:3.4rem;line-height:1.25}
+.rtile .rmk .vend{width:.42em;height:.42em;border-width:2px;vertical-align:.05em}
+.rtile .rlb{font-size:.82rem;line-height:1.2;text-align:center;font-weight:700}
+.rtile:hover{background:#FFF0A8}
+.rtile[aria-expanded="true"]{background:var(--tab-on);color:#fff;box-shadow:inset 0 -3px 0 var(--b-gold)}
+.rtile[aria-expanded="true"] .ly{color:#fff!important}
+.rtile[aria-expanded="true"] .rmk .vend{border-color:#fff}
+.rtile:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.rcards{display:none}
+.rtiles .rcard{grid-column:1/-1;border:1px solid var(--grid);box-shadow:none;margin:-1px 0 0 -1px}
+.rcard .todo{font-family:var(--serif);font-weight:700;font-size:1.15rem;margin:0 0 .4rem;color:var(--b-ink)}
+.rcard .rex{list-style:none;margin:.2rem 0 .5rem;padding:0;border-block:1px dashed #BFB58A}
+.rcard .rex li{padding:4px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rcard .rex li+li{border-top:1px dashed #E0D6A8}
+.rcard .rex .w{font-size:1.7rem;line-height:1.7;color:var(--ink-r)}
+.rcard .rex .say .ar{font-size:1.5rem;line-height:1.7}
+.rcard .at{font-variant-numeric:lining-nums tabular-nums;font-size:.85rem;color:#55513F;border:1px solid #C9BC85;padding:0 5px;line-height:1.5}
+.rcard .say{font-size:.98rem}
+.rcard .ar{font-size:1.3rem;line-height:1.5}
+.rcard :is(.ar,.at){unicode-bidi:isolate}
+.rcard .rseven{columns:2 10rem;margin:.2rem 0 .4rem;padding-inline-start:1.4rem}
+.rcard .rseven li{break-inside:avoid}
+.rcard .teacher{border-inline-start:3px double var(--b-green);padding:2px 0 2px 12px;margin:.6rem 0}
+.rcard .teacher b{font-family:var(--sc);text-transform:lowercase;letter-spacing:.05em;font-size:.95rem;color:var(--b-green)}
+.rcard .teacher p{margin:.15rem 0 0}
+.rcard .added{font-size:.9rem;color:#55513F;font-style:italic}
+.rcard .check{border:1px dashed var(--b-red);padding:4px 10px;font-size:.95rem}
+.rcard .check b{color:var(--b-red)}
 body.bookmode :is(#symbols,.lhead,.lfold,header.top p,footer,nav .nb,nav .lbl){display:none}
 body.bookmode nav.lessons .lbl+.num{border-inline-start:0}
 body.bookmode main{gap:40px}
@@ -569,6 +608,7 @@ body.pl-on{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
  <div id="rulesview" role="tabpanel" aria-label="Rules and notes" hidden>
   <section class="block" id="rgridsec">
     <h2>What do you see?</h2>
+    <p class="lede">Tap the mark you see, or the ending you are about to stop on. Reading: Ḥafṣ ʿan ʿĀṣim, as in Madani-print Qurans.</p>
     <div id="rgrid"></div>
   </section>
   <section class="block" id="keyrules">
@@ -825,13 +865,12 @@ const RULES=[
  ['Moon letters (al-ḥurūf al-qamariyya)','ا ب ج ح خ ع غ ف ق ك م و ه ى','After <span class="ar" style="font-size:1.2rem">ال</span> the laam is <b>pronounced</b> with a sukoon. For example <span class="ar" style="font-size:1.2rem">ٱلۡقَمَرُ</span> is “al-qamar”.','Printed on PDF page 13 (book p.16). Trick: sun letters swallow the L, moon letters keep it.'],
  ['Where letters come from','أ ه ع ح غ خ · ف و ب م','<b>Throat letters</b> (al-ḥalqiyya): أ ه ع ح غ خ. <b>Lip letters</b> (ash-shafawiyya): ف و ب م. Every other letter is a <b>tongue letter</b> (al-lisāniyya).','Printed on PDF page 9 (book p.12).'],
  ['Noon sākin and tanween: the 4 rules <span class="tag later">later</span>','ء ه ع ح غ خ','What happens to an “n” sound (نۡ or tanween) depending on the next letter:<br><b>Iẓhār (clear):</b> before throat letters ء ه ع ح غ خ.<br><b>Idghām (merge):</b> before ى ر م ل و ن.<br><b>Iqlāb (turns to m):</b> before ب.<br><b>Ikhfāʾ (hidden, nasal):</b> before the other 15 letters.','Printed on PDF page 10 (book p.13). Here for reference until your teacher covers it.'],
- ['The joining alif (hamzat al-waṣl) <span class="ar" style="font-size:1.3rem">ٱ</span>','ٱ','An alif with a small <b>ṣād head</b> on top. It only ever comes at the <b>start of a word</b>, and what decides whether you say it is where you <b>start reading</b>, not where it sits in the word.<br><b>Say it</b> when you begin on that word, at the start or after a stop: <span class="ar" style="font-size:1.2rem">ٱلۡحَمۡدُ</span> “al-ḥamdu”.<br><b>Skip it</b> when you carry on from the word before, including a joined وَ فَ بِ كَ لِ: <span class="ar" style="font-size:1.2rem">وَٱلۡفَجۡرِ</span> “wal-fajr”, <span class="ar" style="font-size:1.2rem">مَا ٱلۡقَارِعَةُ</span> “mal-qāriʿa” (a long vowel before it goes short).<br>Starting on it: before ال it is “a”. On other words it is “i”, or “u” when the third letter has a damma: <span class="ar" style="font-size:1.2rem">ٱهۡدِنَا</span> “ihdinā”, <span class="ar" style="font-size:1.2rem">ٱنظُرۡ</span> “unẓur”.<br>The ordinary hamza <span class="ar" style="font-size:1.2rem">أ إ ء</span> is different: it is <b>always</b> said.','Lesson 11 (PDF p.17–19). The grey dash under some of these alifs in the scan looks hand-drawn by an earlier reader; it is not part of the print.'],
- ['Small marks above the line (Madani-print Qurans)','ۡ ۟ ۠ ۘ','<b>Sukoon</b> <span class="ar" style="font-size:1.3rem">ـۡ</span> (head of a ḥ): the letter is still. It does not tell you to stop.<br><b>Round zero</b> <span class="ar" style="font-size:1.3rem">ـ۟</span> on a letter: never read it, whether you stop or carry on (<span class="ar" style="font-size:1.2rem">يَتۡلُوا۟</span>).<br><b>Upright oval zero</b> <span class="ar" style="font-size:1.3rem">ـ۠</span> on an alif: skip it while reading on, say it when you stop (<span class="ar" style="font-size:1.2rem">أَنَا۠</span>).<br><b>Stop signs</b> sit between words: <span class="ar" style="font-size:1.3rem">ۘ</span> (small meem) you must stop · <span class="ar" style="font-size:1.3rem">ۙ</span> don’t stop · <span class="ar" style="font-size:1.3rem">ۚ</span> either is fine · <span class="ar" style="font-size:1.3rem">ۖ</span> carrying on is better · <span class="ar" style="font-size:1.3rem">ۗ</span> stopping is better · <span class="ar" style="font-size:1.3rem">ۛ … ۛ</span> stop at one of the pair, not both. The numbered circle <span class="ar" style="font-size:1.3rem">۝</span> ends an ayah.','From the notes printed at the back of the Madinah (King Fahd Complex) mushaf. Only the sukoon shape and the round zero appear in this book.'],
  ['Counting the stretch','','1 count is roughly the time to fold one finger.<br><b>Madd letter, small alif/yaa/waw:</b> 2 counts.<br><b>~ with a hamza after:</b> 4–5 counts.<br><b>~ in Lesson 3 letters, or ~ with a sukoon after</b> (<span class="ar" style="font-size:1.2rem">ءَآلۡـَٰٔنَ</span>)<b>:</b> 6 counts.','Leen (aw / ay) is short when you keep reading.']
 ];
 // Notes, rules and symbol groups fold away on phones so the lesson pages stay close; wider screens show them open.
 const WIDE=matchMedia('(min-width:761px)').matches, OPEN=WIDE?' open':'';
 document.getElementById('rulelist').innerHTML=RULES.map(([h,l,p,s])=>`<details class="rule fold"${OPEN}><summary><h3>${h}</h3></summary>${l?`<div class="letters">${l}</div>`:''}<p>${p}</p><p class="src">${s}</p></details>`).join('');
+
 
 /* ---------- lessons (rows in book order, right to left) ---------- */
 const yt=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(`القاعدة النورانية الدرس ${n} قراءة معلم Nuraniah Lesson ${n} Teacher`);
@@ -896,7 +935,7 @@ const LESSONS=[
  {n:11,ar:'تَدۡرِيبَاتٌ عَلَى السُّكُون',en:'Practice: sukoon in real words',flow:true,
   notes:['Real words with a <span class="c-sukoon"><b>sukoon</b></span>. In the book (and in Madani-print Qurans) the sukoon is drawn like the <b>head of a ḥ</b> <span class="ar">ـۡ</span>, not a closed circle. It is the same mark: the letter is still, so join it to the letter before. <span class="ar">أَنۡتَ</span> “an-ta”.',
    'The teacher spells the first words of each kind, then reads the rest whole. The phrases at the end he reads straight through.',
-   '<b>The joining alif</b> <span class="ar">ٱ</span> (small ṣād head on top): say it only when you <i>start</i> reading on that word. After وَ فَ كَ, or inside a phrase, skip it: <span class="ar">وَٱلۡفَجۡرِ</span> “wal-fajr”. See <a href="#keyrules">Key rules</a>.',
+   '<b>The joining alif</b> <span class="ar">ٱ</span> (small ṣād head on top): say it only when you <i>start</i> reading on that word. After وَ فَ كَ, or inside a phrase, skip it: <span class="ar">وَٱلۡفَجۡرِ</span> “wal-fajr”. See <a href="#rules-wasl-alif">Rules &amp; notes</a>.',
    '<b>A long vowel right before ٱل is not stretched</b>: go straight on to the laam. <span class="ar">مَا ٱلۡقَارِعَةُ</span> “mal-qāriʿa”, <span class="ar">ذُو ٱلۡعَرۡشِ</span> “dhul-ʿarsh”. The teacher spells it this way: “Meem fatha, Laam sukoon: <b>mal</b>”.',
    '<span class="ar">يَتۡلُوا۟ · يَدۡعُوا۟</span>: the last alif is not read. <span class="ar">ءَآلۡـَٰٔنَ</span>: the ~ is followed by a sukoon, so stretch it <b>6 counts</b>.'],
   ex:['أَنۡتَ','مَا ٱلۡقَارِعَةُ'],
@@ -1256,7 +1295,8 @@ async function playClip(btn){
 const player=document.getElementById('player'), plWord=player.querySelector('.pl-word'), plMeta=player.querySelector('.pl-meta'),
       plPP=player.querySelector('.pp'), plSeek=player.querySelector('.pl-seek');
 const GAP=450; // pause between words, ms
-const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+// ?check (headless Chrome) never animates a smooth scroll, so the checks jump instead
+const smooth=()=>/[?&]check\b/.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 function lessonItems(n){
   const items=[];
   store.forEach((d,id)=>{
@@ -1536,6 +1576,125 @@ function fixLayers(root){
 }
 if(document.fonts) document.fonts.ready.then(()=>fixLayers(document)); else fixLayers(document);
 
+/* ---------- rules & notes: "What do you see?" ----------
+   For use mid-recitation: you see a mark, or you are about to stop, and want the answer in one or two taps.
+   Tiles are grouped by where the mark sits. Each card starts with what to do, in one line; then Quran examples
+   (Hafs, checked against quran.com's Uthmani text), then the teacher's words where she has covered it.
+   Ex: w = the word as printed, at = sūra:āya, say = how it sounds (worked out from the word when left out),
+   stop = show written → said when you stop on it, a = the Husary clip (RULEA). */
+const T5='From my teacher · 5 Dec 2026', VEND_TILE='<span class="vend"></span>';
+const RULES_WASL='An alif with a small <b>ṣād head</b> on top. It only ever comes at the <b>start of a word</b>, and what decides whether you say it is where you <b>start reading</b>, not where it sits in the word.<br><b>Say it</b> when you begin on that word, at the start or after a stop: <span class="ar" style="font-size:1.2rem">ٱلۡحَمۡدُ</span> “al-ḥamdu”.<br><b>Skip it</b> when you carry on from the word before, including a joined وَ فَ بِ كَ لِ: <span class="ar" style="font-size:1.2rem">وَٱلۡفَجۡرِ</span> “wal-fajr”, <span class="ar" style="font-size:1.2rem">مَا ٱلۡقَارِعَةُ</span> “mal-qāriʿa” (a long vowel before it goes short).<br>Starting on it: before ال it is “a”. On other words it is “i”, or “u” when the third letter has a damma: <span class="ar" style="font-size:1.2rem">ٱهۡدِنَا</span> “ihdinā”, <span class="ar" style="font-size:1.2rem">ٱنظُرۡ</span> “unẓur”.<br>The ordinary hamza <span class="ar" style="font-size:1.2rem">أ إ ء</span> is different: it is <b>always</b> said.';
+const RULECARDS=[
+ {id:'letter',title:'On a letter',tiles:[
+  {id:'zero-round',mark:'ا۟',label:'Round zero',todo:'Never read this letter, whether you stop or carry on.',
+   ex:[{w:'يَتۡلُوا۟',at:'2:129',say:'yat-luu (no alif)'},{w:'قَوَارِيرَا۟',at:'76:16',say:'qa-waa-rii-ra, read on into the next word'}],
+   teacher:'“The alif is never pronounced.”',
+   src:'Madani-print mushaf notes. Words checked on quran.com.'},
+  {id:'zero-oval',mark:'ا۠',label:'Oval zero',todo:'Skip the alif when reading on. Say it when you stop.',
+   ex:[{w:'أَنَا۠',at:'2:258',say:'read on: “a-na”, short'},{w:'ٱلظُّنُونَا۠',at:'33:10',say:'end of the verse, stopped: “aẓ-ẓu-nuu-naa”'},{w:'قَوَارِيرَا۠',at:'76:15',say:'end of the verse, stopped: “qa-waa-rii-raa”. The next verse starts with the same word under a round zero: never said.'}],
+   body:'<p>It comes on <b>seven words</b> only. <span class="ar">أَنَا</span> comes up often, which is why the mark looks common.</p><ol class="rseven">'+
+    [['أَنَا۠','everywhere, e.g. 2:258, 26:20'],['لَّـٰكِنَّا۠','18:38'],['ٱلظُّنُونَا۠','33:10'],['ٱلرَّسُولَا۠','33:66'],['ٱلسَّبِيلَا۠','33:67'],['قَوَارِيرَا۠','76:15, the first of the two'],['سَلَـٰسِلَا۠','76:4']]
+    .map(([w,at])=>`<li><span class="ar" lang="ar">${w}</span> <span class="at">${at}</span></li>`).join('')+'</ol>'+
+    '<p><span class="ar">سَلَـٰسِلَا</span> is printed with the oval, as the book prints it (Lesson 17 table). Some prints, quran.com among them, show it with the round zero. In Hafs you may stop on it with or without the alif.</p>',
+   teacher:'“It comes on seven words. If you stop on the word you pronounce it; if you connect to the next word you don’t. Usually it isn’t pronounced, because you wouldn’t stop in those places.”',
+   check:'how she wants you to stop on <span class="ar">سَلَـٰسِلَا</span> (76:4): with the alif or without.',
+   src:'Madani-print mushaf notes. The seven words checked on quran.com, 5 Dec 2026.'},
+  {id:'wasl-alif',mark:'ٱ',label:'Joining alif',todo:'Say it only when you start on this word. Skip it when carrying on.',
+   ex:[{w:'ٱلۡحَمۡدُ',at:'1:2',say:'starting here: “al-ḥam-du”'},{w:'وَٱلۡفَجۡرِ',at:'89:1',say:'carried on from وَ: “wal-faj-ri”'}],
+   body:`<p>${RULES_WASL}</p>`,
+   src:'Lesson 11 (PDF p.17–19).'},
+  {id:'small-meem',mark:'نۢ',label:'Small meem',todo:'Say the n as an m, with a nasal hum (iqlāb).',
+   ex:[{w:'مَنۢ بَخِلَ',at:'92:8',say:'“mam ba-khi-la”'}],
+   body:'<p>It sits on a noon, or with a tanween, when the next letter is <span class="ar">ب</span>. The teacher spells it “Meem fatha, Meem sukoon <b>mam</b>”.</p>',
+   src:'Lesson 17 (PDF p.23).'}]},
+ {id:'stop',title:'When you stop',tiles:[
+  {id:'stop-vowel',mark:'ـَ ـُ ـِ',label:'Vowel at the end',todo:'Drop the last vowel: end on a sukoon.',
+   ex:[{w:'ٱلۡعَـٰلَمِينَ',at:'1:2',stop:1},{w:'ٱلرَّحِيمِ',at:'1:3',stop:1},{w:'نَسۡتَعِينُ',at:'1:5',stop:1}],
+   body:'<p>Standard tajweed: a long vowel just before it may be stretched to 2, 4 or 6 counts.</p>',
+   teacher:'“You pause on the sukoon. You wouldn’t say the fatha, damma or kasra. A final waw with a fatha ends on just the w sound.”',
+   src:'From class. Verse ends from al-Fātiḥa.'},
+  {id:'stop-fath',mark:'ـًا',label:'Double fatha',todo:'Say a long “aa” (2 counts), not “an”.',
+   ex:[{w:'أَلۡفَافًا',at:'78:16',stop:1},{w:'وِفَاقًا',at:'78:26',stop:1}],
+   body:()=>`<p>The same when there is no alif after it, on a hamza: <span class="ar" lang="ar">جَزَآءً</span> → <span class="ar" lang="ar">${stopForm('جَزَآءً')}</span> “${analyse(stopForm('جَزَآءً')).together}” (78:26, if you stopped there). On a closed taa it is different: see <a href="#rules-stop-taa">ة</a>.</p>`,
+   teacher:'“Double fatha becomes one fatha with a stretch, like an alif.”',
+   src:'From class.'},
+  {id:'stop-taa',mark:'ـة',label:'Closed taa',todo:'Say it as h: ه with a sukoon.',
+   ex:[{w:'ٱلۡقَارِعَةُ',at:'101:1',stop:1},{w:'لُّمَزَةٍ',at:'104:1',stop:1}],
+   body:'<p>With a tanween too, even a double fatha: <span class="ar">ةً</span> becomes h, not “aa”.</p>',
+   teacher:'“A closed taa (taa marbūṭa) changes to a haa with a sukoon.”',
+   src:'From class.'},
+  {id:'stop-damm-kasr',mark:'ـٌ ـٍ',label:'Double damma or kasra',todo:'Drop the n and the vowel: end on a sukoon.',
+   ex:[{w:'أَحَدٌ',at:'112:1',stop:1},{w:'خَوۡفٍۭ',at:'106:4',stop:1}],
+   added:true,src:'Standard tajweed.'},
+  {id:'stop-long',mark:'ـَا',label:'Long vowel',todo:'Keep the long vowel as it is.',
+   ex:[{w:'وَٱلضُّحَىٰ',at:'93:1',stop:1}],
+   body:'<p>A word that ends on <span class="ar">ا و ى</span> as a long vowel ends the same way whether you stop or carry on.</p>',
+   added:true,src:'Standard tajweed.'}]},
+ {id:'between',title:'Between words',tiles:[
+  {id:'sign-meem',mark:' ۘ',label:'Must stop',todo:'Stop here.',
+   ex:[{w:'يَسۡمَعُونَ ۘ وَٱلۡمَوۡتَىٰ',at:'6:36'}],body:'<p>A small meem between words (lāzim): carrying on would change the meaning.</p>',src:'Madani-print mushaf notes.'},
+  {id:'sign-la',mark:' ۙ',label:'Don’t stop',todo:'Don’t stop here: carry on.',
+   ex:[{w:'طَيِّبِينَ ۙ يَقُولُونَ',at:'16:32'}],src:'Madani-print mushaf notes.'},
+  {id:'sign-jeem',mark:' ۚ',label:'Either',todo:'Stop or carry on: either is fine.',
+   ex:[{w:'وَيُزَكِّيهِمۡ ۚ إِنَّكَ',at:'2:129'}],src:'Madani-print mushaf notes.'},
+  {id:'sign-sly',mark:' ۖ',label:'Carry on is better',todo:'You may stop, but carrying on is better.',
+   ex:[{w:'وَأُمِيتُ ۖ قَالَ',at:'2:258'}],src:'Madani-print mushaf notes.'},
+  {id:'sign-qly',mark:' ۗ',label:'Stop is better',todo:'You may carry on, but stopping is better.',
+   ex:[{w:'كَفَرَ ۗ وَٱللَّهُ',at:'2:258'}],src:'Madani-print mushaf notes.'},
+  {id:'sign-dots',mark:' ۛ   ۛ',label:'Pair of dots',todo:'Stop at one of the two, not both.',
+   ex:[{w:'لَا رَيۡبَ ۛ فِيهِ ۛ هُدًى',at:'2:2'}],body:'<p>Stop after <span class="ar">رَيۡبَ</span> or after <span class="ar">فِيهِ</span>, not at both.</p>',src:'Madani-print mushaf notes.'},
+  {id:'verse-end',mark:VEND_TILE,label:'Verse end',todo:'End of a verse: pause here, then go on.',
+   ex:[],body:'<p>In the mushaf it is a circle holding the verse number <span class="ar">۝</span>. The book prints a small circle <span class="vend"></span> in Lesson 17. The circle itself is not read. When you stop here, the rules under “When you stop” apply.</p>',src:'Lesson 17 (PDF p.23–25).'}]}
+];
+function rexHTML(e){
+  let say=e.say;
+  if(e.stop){ const st=stopForm(e.w); say=`<span class="ar" lang="ar">${esc(e.w)}</span> → <span class="ar" lang="ar">${esc(st)}</span> “${esc(analyse(st).together)}”`; }
+  return `<li>${e.stop?'':`<span class="ar w" lang="ar">${esc(e.w)}</span> `}<span class="at">${e.at}</span>${say?` <span class="say">${e.stop?say:esc(say)}</span>`:''}</li>`;
+}
+function rcardHTML(t){
+  const body=typeof t.body==='function'?t.body():t.body;
+  return `<div class="rcard rule" id="card-${t.id}" role="region" aria-label="${esc(t.label)}" hidden>
+    <p class="todo">${t.todo}</p>
+    ${t.ex.length?`<ul class="rex">${t.ex.map(rexHTML).join('')}</ul>`:''}
+    ${body||''}
+    ${t.teacher?`<div class="teacher"><b>${T5}</b><p>${t.teacher}</p></div>`:''}
+    ${t.added?'<p class="added">Added: standard tajweed, not from class.</p>':''}
+    ${t.check?`<p class="check"><b>Check with teacher:</b> ${t.check}</p>`:''}
+    <p class="src">${t.src}</p></div>`;
+}
+function rulesHTML(){
+  return RULECARDS.map(g=>`<section class="rgroup" id="rules-${g.id}"><h3>${g.title}</h3><div class="rtiles">${g.tiles.map(t=>
+    `<button type="button" class="rtile" id="rules-${t.id}" aria-expanded="false" aria-controls="card-${t.id}"><span class="rmk" lang="ar">${t.mark===VEND_TILE?t.mark:layered(t.mark)}</span><span class="rlb">${t.label}</span></button>`).join('')}</div>
+    <div class="rcards">${g.tiles.map(rcardHTML).join('')}</div></section>`).join('');
+}
+const rgrid=document.getElementById('rgrid');
+rgrid.innerHTML=rulesHTML();
+// One card open at a time. It opens right under the row its tile is on, spanning the row, and the page scrolls
+// so the tile sits just under the sticky nav when the card would otherwise run off the screen.
+let openTile=null;
+function placeCard(tile,card){
+  let last=tile; for(const t of tile.parentNode.querySelectorAll('.rtile')) if(t.offsetTop===tile.offsetTop) last=t;
+  if(last.nextElementSibling!==card) last.after(card);
+}
+function closeCard(){
+  if(!openTile) return; stopAudio();
+  openTile.setAttribute('aria-expanded','false'); document.getElementById(openTile.getAttribute('aria-controls')).hidden=true; openTile=null;
+}
+function openCard(id){
+  const tile=document.getElementById('rules-'+id), card=document.getElementById('card-'+id);
+  if(!tile||!card||!card.classList.contains('rcard')) return false;
+  closeCard(); placeCard(tile,card); card.hidden=false; tile.setAttribute('aria-expanded','true'); openTile=tile;
+  const nb=document.querySelector('nav.lessons').getBoundingClientRect().bottom, tr=tile.getBoundingClientRect(), cr=card.getBoundingClientRect();
+  if(tr.top<nb||cr.bottom>innerHeight) scrollBy({top:tr.top-nb-8,behavior:smooth()});
+  return true;
+}
+rgrid.addEventListener('click',e=>{
+  const t=e.target.closest('.rtile'); if(!t) return;
+  if(t===openTile){ closeCard(); history.replaceState(null,'',location.pathname+location.search+'#rules'); }
+  else { const id=t.id.slice(6); openCard(id); history.replaceState(null,'',location.pathname+location.search+'#rules-'+id); }
+});
+addEventListener('resize',()=>{ if(openTile) placeCard(openTile,document.getElementById(openTile.getAttribute('aria-controls'))); });
+
 /* ---------- nav ---------- */
 const nav=document.getElementById('nav');
 nav.innerHTML=`<a href="#symbols" class="nb">Symbols</a><span class="lbl" aria-hidden="true">Lesson</span>`+LESSONS.map(l=>`<a href="#lesson-${l.n}" class="num" aria-label="Lesson ${l.n}">${l.n}</a>`).join('');
@@ -1600,7 +1759,9 @@ function hashTarget(h){
   if(el&&bookview.contains(el)) return ['book',h];
   return null;
 }
-addEventListener('hashchange',()=>{ const t=hashTarget(decodeURIComponent(location.hash.slice(1))); if(t) showView(t[0],{scrollTo:t[1]}); });
+// a hash that names a tile (#rules-zero-oval) also opens its card
+function routeTo(h){ const t=hashTarget(h); if(!t) return false; showView(t[0],{scrollTo:t[1]}); if(t[0]==='rules'&&h.startsWith('rules-')) openCard(h.slice(6)); return true; }
+addEventListener('hashchange',()=>routeTo(decodeURIComponent(location.hash.slice(1))));
 
 /* ---------- view: with notes / book only ---------- */
 const viewBtns=[...document.querySelectorAll('.view button')];
@@ -1742,7 +1903,7 @@ addEventListener('keyup',e=>{ if(e.key!==' '||!e.target.closest) return;
 
 /* ---------- open the saved tab, or the one the hash names ---------- */
 { const h=decodeURIComponent(location.hash.slice(1)), t=hashTarget(h);
-  if(t&&t[0]==='rules') showView('rules',{scrollTo:t[1]});
+  if(t&&t[0]==='rules') routeTo(h);
   else if(!h||h==='book'){
     let saved=null, sec=null; try{ saved=localStorage.getItem('nq-tab'); sec=localStorage.getItem('nq-sec'); }catch(e){}
     if(sec==='rules') showView('rules',{scrollTo:'keyrules'});             // saved before Key rules moved to its own tab
@@ -1793,6 +1954,30 @@ CHECKS.push(
     await tabTo('rules'); const ok=shown($('#keyrules'))&&shown($('#rgrid'))&&!shown($('nav .view'));
     const why=`keyrules shown=${shown($('#keyrules'))}, grid shown=${shown($('#rgrid'))}, view toggle shown=${shown($('nav .view'))}`;
     await tabTo('book'); setView(was?'book':'notes'); return ok||why; }]
+);
+/* the "What do you see?" grid and its cards */
+const openCards=()=>[...document.querySelectorAll('.rcard')].filter(c=>!c.hidden);
+CHECKS.push(
+  ['tile-count',()=>document.querySelectorAll('.rtile').length===16||'found '+document.querySelectorAll('.rtile').length],
+  ['cards-start-with-todo',()=>{ const bad=[...document.querySelectorAll('.rcard')].filter(c=>!c.firstElementChild||!c.firstElementChild.matches('.todo')||!c.firstElementChild.textContent.trim()).map(c=>c.id);
+    return (document.querySelectorAll('.rcard').length===16&&!bad.length)||'cards without a first .todo line: '+bad.join(', '); }],
+  ['one-card-open',async()=>{ await tabTo('rules'); const t=[...document.querySelectorAll('.rtile')]; t[0].click(); await frame(); t[1].click(); await frame();
+    const o=openCards(); const ok=o.length===1&&o[0].id==='card-'+t[1].id.slice(6)&&t[1].getAttribute('aria-expanded')==='true'&&t[0].getAttribute('aria-expanded')==='false';
+    t[1].click(); await frame(); return (ok&&!openCards().length)||'open: '+o.map(c=>c.id).join(', ')+'; after a second tap: '+openCards().length; }],
+  ['card-in-view',async()=>{ const t=$('#rules-verse-end'); t.click(); await frame();
+    const c=$('#card-verse-end').getBoundingClientRect(), tr=t.getBoundingClientRect(); t.click(); await frame();
+    return (tr.top>=navBottom()-2&&c.top<innerHeight)||`tile top ${Math.round(tr.top)} (nav ends ${Math.round(navBottom())}), card top ${Math.round(c.top)} of ${innerHeight}`; }],
+  ['teacher-blocks',()=>{ const want=['zero-round','zero-oval','stop-vowel','stop-fath','stop-taa'];
+    const got=[...document.querySelectorAll('.rcard')].filter(c=>c.querySelector('.teacher')).map(c=>c.id.slice(5));
+    return JSON.stringify(got.sort())===JSON.stringify(want.sort())||'teacher blocks on: '+got.join(', '); }],
+  ['added-lines',()=>{ const got=[...document.querySelectorAll('.rcard')].filter(c=>c.querySelector('.added')).map(c=>c.id.slice(5));
+    return JSON.stringify(got)===JSON.stringify(['stop-damm-kasr','stop-long'])||'added lines on: '+got.join(', '); }],
+  ['oval-seven',()=>{ const c=$('#card-zero-oval'), tx=c?c.textContent:''; const miss=['18:38','33:10','33:66','33:67','76:4','76:15','أَنَا۠'].filter(x=>!tx.includes(x));
+    return !miss.length||'missing: '+miss.join(' '); }],
+  ['hash-opens-card',async()=>{ await go('#book'); await go('#rules-stop-taa'); const ok=shown($('#rulesview'))&&!$('#card-stop-taa').hidden;
+    $('#rules-stop-taa').click(); await frame(); return ok||'stop-taa card hidden='+$('#card-stop-taa').hidden; }],
+  ['rnav-targets',()=>{ const miss=[...document.querySelectorAll('#rnav a')].map(a=>a.getAttribute('href').slice(1)).filter(id=>!document.getElementById(id));
+    return !miss.length||'no element for: '+miss.join(', '); }]
 );
 if(/[?&]check\b/.test(location.search)) addEventListener('load',async()=>{
   if(document.fonts) await document.fonts.ready;
