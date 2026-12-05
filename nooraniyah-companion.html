@@ -263,7 +263,22 @@ nav.lessons a:focus-visible,.view button:focus-visible{outline:3px solid var(--l
 main{display:flex;flex-direction:column;gap:46px;padding-block:22px 80px}
 section.block{scroll-margin-top:calc(var(--navh,56px) + 12px)}
 /* book only: just the printed pages */
-body.bookmode :is(#symbols,#rules,.lhead,.lfold,header.top p,footer,nav .nb,nav .lbl){display:none}
+/* two tabs, Book and Rules & notes: thin index tabs on top of the sticky nav */
+nav.lessons .tabs{display:flex;gap:6px;padding-top:4px;border-bottom:1px solid var(--frame)}
+.tabs button{appearance:none;flex:1 1 0;max-width:240px;margin-bottom:-1px;border:1px solid var(--frame);border-radius:0;background:transparent;color:var(--muted);font:700 .95rem var(--sc);text-transform:lowercase;letter-spacing:.05em;min-height:30px;padding:0 12px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);border-bottom-color:var(--card);box-shadow:inset 0 3px 0 var(--b-gold)}
+.tabs button:hover{color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+#bookview:not([hidden]),#rulesview:not([hidden]){display:contents}
+nav.lessons .rlinks{display:none;flex-wrap:nowrap;align-items:stretch;border:1px solid var(--frame);background:var(--card);overflow-x:auto;min-width:0;scrollbar-width:none}
+nav.lessons .rlinks>:first-child{border-inline-start:0}
+nav.lessons a.rl{font-family:var(--sc);text-transform:lowercase;letter-spacing:.05em;font-weight:700;font-size:1rem}
+body.tab-rules nav.lessons .bar>:not(.rlinks){display:none}
+body.tab-rules nav.lessons .rlinks{display:flex;flex:1}
+body.tab-rules .player{display:none}
+body.tab-rules.pl-on{padding-bottom:0}
+@media (max-width:760px){ nav.lessons a.rl{flex:1 0 auto;min-height:44px;padding:0 10px;font-size:.95rem} nav.lessons a.rl .long{display:none} }
+body.bookmode :is(#symbols,.lhead,.lfold,header.top p,footer,nav .nb,nav .lbl){display:none}
 body.bookmode nav.lessons .lbl+.num{border-inline-start:0}
 body.bookmode main{gap:40px}
 /* phones: the strip becomes one button naming the section you're in; it opens the full contents */
@@ -525,12 +540,14 @@ body.pl-on{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
   <p class="credit">Each lesson links to a track of the book read by its author, Sheikh Muhammad Nur Haqqani (<a href="https://archive.org/details/al-qaida-al-nooraniah-hakkani" target="_blank" rel="noopener">all 17 tracks on archive.org</a>).</p>
 </header>
 
-<nav class="lessons" aria-label="Jump to"><div class="wrap bar"><div class="links" id="nav"></div>
+<nav class="lessons" aria-label="Jump to"><div class="wrap tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-tab="book" aria-selected="true" aria-controls="bookview">Book</button><button type="button" role="tab" data-tab="rules" aria-selected="false" aria-controls="rulesview">Rules &amp; notes</button></div>
+  <div class="wrap bar"><div class="links" id="nav"></div><div class="rlinks" id="rnav"></div>
   <button type="button" class="jump" id="jump" aria-expanded="false" aria-controls="jumpmenu"><span class="jn">Symbols</span><span class="jt"></span><span class="chev" aria-hidden="true"></span></button>
   <div class="view" role="group" aria-label="View"><button type="button" data-v="notes" aria-pressed="true"><span class="long">With </span>notes</button><button type="button" data-v="book" aria-pressed="false">Book<span class="long"> only</span></button></div></div>
   <div class="wrap jumpmenu" id="jumpmenu" hidden><ol id="jumplist"></ol></div></nav>
 
 <main class="wrap" id="main">
+ <div id="bookview" role="tabpanel" aria-label="Book">
   <section class="block" id="symbols">
     <h2>The symbols</h2>
     <p class="lede">Every mark shown on the letter بـ. In the lesson grids the marks keep these colours, so a blue mark is always a kasra.</p>
@@ -547,13 +564,19 @@ body.pl-on{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
     </div>
   </section>
 
-  <section class="block" id="rules">
+  <div id="lessonsout" style="display:contents"></div>
+ </div>
+ <div id="rulesview" role="tabpanel" aria-label="Rules and notes" hidden>
+  <section class="block" id="rgridsec">
+    <h2>What do you see?</h2>
+    <div id="rgrid"></div>
+  </section>
+  <section class="block" id="keyrules">
     <h2>Key rules to keep in mind</h2>
     <p class="lede">Short versions of the rules you asked about. Some are printed in the footers of these pages, and the source page is noted.</p>
     <div class="rules" id="rulelist"></div>
   </section>
-
-  <div id="lessonsout" style="display:contents"></div>
+ </div>
 </main>
 
 <div class="player" id="player" role="region" aria-label="Lesson player" hidden><div class="pl">
@@ -835,14 +858,14 @@ const LESSONS=[
   pages:[{pdf:7,book:10,rows:['أَ إِ أُ هَ هِ هُ عَ عِ','عُ حَ حِ حُ غَ غِ غُ خَ','خِ خُ قَ قِ قُ كَ كِ كُ','جَ جِ جُ شَ شِ شُ ىَ ىِ','ىُ ضَ ضِ ضُ لَ لِ لُ نَ','نِ نُ رَ رِ رُ طَ طِ طُ','دَ دِ دُ تَ تِ تُ صَ صِ','صُ سَ سِ سُ زَ زِ زُ ظَ','ظِ ظُ ذَ ذِ ذُ ثَ ثِ ثُ']},
          {pdf:8,book:11,rows:['فَ فِ فُ وَ وِ وُ بَ بِ','بُ مَ مِ مُ']}]},
  {n:5,ar:'الحُرُوفُ المُنَوَّنَة (التَّنۡوِين)',en:'Letters with tanween',fs:'clamp(1.6rem,5.6vw,2.35rem)',
-  notes:['Tanween means the mark is <b>doubled</b>, which adds an <b>n</b>: <span class="c-tan"><b>fathatain</b></span> an · <span class="c-tan"><b>kasratain</b></span> in · <span class="c-tan"><b>dammatain</b></span> un.','The alif (or ى) after fathatain is <b>not read</b>. It only holds the tanween: <span class="ar">مًا</span> is “man”.','The box on PDF page 9 groups letters by where they come from (throat, lips, tongue). See “Key rules”.'],
+  notes:['Tanween means the mark is <b>doubled</b>, which adds an <b>n</b>: <span class="c-tan"><b>fathatain</b></span> an · <span class="c-tan"><b>kasratain</b></span> in · <span class="c-tan"><b>dammatain</b></span> un.','The alif (or ى) after fathatain is <b>not read</b>. It only holds the tanween: <span class="ar">مًا</span> is “man”.','The box on PDF page 9 groups letters by where they come from (throat, lips, tongue). See <a href="#keyrules">Key rules</a>.'],
   ex:['مًا','بٍ'],
   pages:[{pdf:8,book:11,rows:['مًا مٍ مٌ بًا بٍ بٌ وًا وٍ','وٌ فًا فٍ فٌ ثًا ثٍ ثٌ ذًى','ذٍ ذٌ ظًا ظٍ ظٌ زًا زٍ زٌ','سًا سٍ سٌ صًا صٍ صٌ ةً تٍ','ةٌ دًى دٍ دٌ طًا طٍ طٌ رًا','رٍ رٌ نًا نٍ نٌ لًا لٍ لٌ','ضًا ضٍ ضٌ يًا ىٍ ىٌ شًا شٍ','شٌ جًا جٍ جٌ كًا كٍ كٌ قًا']},
          {pdf:9,book:12,rows:['قٍ قٌ خًا خٍ خٌ غًا غٍ غٌ','حًا حٍ حٌ عًا عٍ عٌ هًا هٍ','هٌ ءً ءٍ ءٌ'],foot:'Throat letters: أ ه ع ح غ خ · Lip letters: ف و ب م · Tongue letters: all the rest.'}]},
  {n:6,ar:'تَدۡرِيبَاتٌ عَلَى الحَرَكَاتِ وَالتَّنۡوِين',en:'Practice: harakat and tanween in real words',fs:'clamp(1.3rem,4.6vw,2.15rem)',
   notes:['Every letter in these words has a mark, so there are no long vowels yet. Spell each letter, then read the word.',
    '<span class="ar">أَنَا۟</span>: the small circle on the last alif means don’t stretch it while you keep reading. If you stop on the word, say “anaa”. The book draws the same round circle here as on <span class="ar">رَضُوا۟</span> (Lesson 9). Madani-print Qurans use the upright oval <span class="ar">ـ۠</span> instead, the mark for “skip it reading on, say it when you stop” (see <a href="#rules-zero-oval">Rules &amp; notes</a>).',
-   'The footer on PDF page 10 lists the noon sākin and tanween rules (Iẓhār, Idghām, Iqlāb, Ikhfāʾ). See “Key rules”.'],
+   'The footer on PDF page 10 lists the noon sākin and tanween rules (Iẓhār, Idghām, Iqlāb, Ikhfāʾ). See <a href="#keyrules">Key rules</a>.'],
   ex:['أَبَدًا','خُلِقَ'],
   pages:[{pdf:9,book:12,rows:['أَبَدًا أَحَدٌ أَخَذَ أَذِنَ أَمَرَ أَنَا۟','بَخِلَ بَرَرَةٍ جَعَلَ جَمَعَ حَسَدَ حَشَرَ','خَشِىَ خَلَقَ خُلِقَ ذَكَرَ رَفَعَ رَقَبَةٍ','سُرُرٌ سَفَرَةٍ صُحُفًا وَسَطًا طَبَقٍ طَبَقًا','طُوًى عَبَسَ عَدَلَ عَلَقٍ عَمَدٍ عِنَبًا','غَبَرَةٌ فَعَلَ قَتَرَةٌ قُتِلَ قَدَرَ قُرِئَ']},
          {pdf:10,book:13,rows:['قَسَمٌ كَبَدٍ كُتُبٌ كَسَبَ كَفَرَ كُفُوًا','لُبَدًا لُمَزَةٍ لَهَبٍ مَسَدٍ نَخِرَةً وَجَدَ','وَسَقَ وَقَبَ وَلَدَ وَهَبَ هُمَزَةٍ هُدًى']}]},
@@ -856,7 +879,7 @@ const LESSONS=[
   ex:['بَا','تَوۡ'],
   pages:[{pdf:11,book:14,rows:['بَا بُوا بِى تَا تُوا تِى ثَا','ثُوا ثِى حَا حُوا حِى خَا خُوا','خِى رَا رُوا رِى زَا زُوا زِى','طَا طُوا طِى ظَا ظُوا ظِى فَا','فُوا فِى هَا هُوا هِى يَا يُوا','يِى ءَا أُوا إِى جَا جُوا جِى','دَا دُوا دِى ذَا ذُوا ذِى سَا','سُوا سِى شَا شُوا شِى صَا صُوا','صِى ضَا ضُوا ضِى عَا عُوا عِى']},
          {pdf:12,book:15,rows:['غَا غُوا غِى قَا قُوا قِى كَا','كُوا كِى لَا لُوا لِى مَا مُوا','مِى نَا نُوا نِى وَا وُوا وِى','تَوۡ تَىۡ ثَوۡ ثَىۡ دَوۡ دَىۡ ذَوۡ','ذَىۡ رَوۡ رَىۡ زَوۡ زَىۡ سَوۡ سَىۡ','شَوۡ شَىۡ صَوۡ صَىۡ ضَوۡ ضَىۡ طَوۡ','طَىۡ ظَوۡ ظَىۡ لَوۡ لَىۡ نَوۡ نَىۡ','أَوۡ أَىۡ بَوۡ بَىۡ جَوۡ جَىۡ حَوۡ','حَىۡ خَوۡ خَىۡ عَوۡ عَىۡ غَوۡ غَىۡ','فَوۡ فَىۡ قَوۡ قَىۡ كَوۡ كَىۡ مَوۡ']},
-         {pdf:13,book:16,rows:['مَىۡ وَوۡ وَىۡ هَوۡ هَىۡ يَوۡ يَىۡ'],foot:'Box on this page: Sun letters ت ث د ذ ر ز س ش ص ض ط ظ ل ن · Moon letters ا ب ج ح خ ع غ ف ق ك م و ه ى. See “Key rules”.'}]},
+         {pdf:13,book:16,rows:['مَىۡ وَوۡ وَىۡ هَوۡ هَىۡ يَوۡ يَىۡ'],foot:'Box on this page: Sun letters ت ث د ذ ر ز س ش ص ض ط ظ ل ن · Moon letters ا ب ج ح خ ع غ ف ق ك م و ه ى. See <a href="#keyrules">Key rules</a>.'}]},
  {n:9,ar:'تَدۡرِيبَاتٌ عَلَى التَّنۡوِينِ وَأَحۡرُفِ المَدِّ الثَّلَاثَةِ وَحَرۡفَيِ اللِّين',en:'Practice: tanween, the 3 madd letters and the 2 leen letters',fs:'clamp(1.3rem,4.6vw,2.15rem)',video:'https://www.youtube.com/watch?v=mNYli6aW_v8&t=1041s',
   notes:['Everything from Lessons 4–8 in real words. A letter with <b>no mark</b> is a madd letter, so stretch it.',
    '<b>The ~ squiggle</b> appears on <span class="ar">جَآءَ · شَآءَ · مَآءٍ · عَطَآءً</span>. A hamza comes right after, so stretch <b>4–5 counts</b>.',
@@ -873,7 +896,7 @@ const LESSONS=[
  {n:11,ar:'تَدۡرِيبَاتٌ عَلَى السُّكُون',en:'Practice: sukoon in real words',flow:true,
   notes:['Real words with a <span class="c-sukoon"><b>sukoon</b></span>. In the book (and in Madani-print Qurans) the sukoon is drawn like the <b>head of a ḥ</b> <span class="ar">ـۡ</span>, not a closed circle. It is the same mark: the letter is still, so join it to the letter before. <span class="ar">أَنۡتَ</span> “an-ta”.',
    'The teacher spells the first words of each kind, then reads the rest whole. The phrases at the end he reads straight through.',
-   '<b>The joining alif</b> <span class="ar">ٱ</span> (small ṣād head on top): say it only when you <i>start</i> reading on that word. After وَ فَ كَ, or inside a phrase, skip it: <span class="ar">وَٱلۡفَجۡرِ</span> “wal-fajr”. See “Key rules”.',
+   '<b>The joining alif</b> <span class="ar">ٱ</span> (small ṣād head on top): say it only when you <i>start</i> reading on that word. After وَ فَ كَ, or inside a phrase, skip it: <span class="ar">وَٱلۡفَجۡرِ</span> “wal-fajr”. See <a href="#keyrules">Key rules</a>.',
    '<b>A long vowel right before ٱل is not stretched</b>: go straight on to the laam. <span class="ar">مَا ٱلۡقَارِعَةُ</span> “mal-qāriʿa”, <span class="ar">ذُو ٱلۡعَرۡشِ</span> “dhul-ʿarsh”. The teacher spells it this way: “Meem fatha, Laam sukoon: <b>mal</b>”.',
    '<span class="ar">يَتۡلُوا۟ · يَدۡعُوا۟</span>: the last alif is not read. <span class="ar">ءَآلۡـَٰٔنَ</span>: the ~ is followed by a sukoon, so stretch it <b>6 counts</b>.'],
   ex:['أَنۡتَ','مَا ٱلۡقَارِعَةُ'],
@@ -1515,14 +1538,14 @@ if(document.fonts) document.fonts.ready.then(()=>fixLayers(document)); else fixL
 
 /* ---------- nav ---------- */
 const nav=document.getElementById('nav');
-nav.innerHTML=`<a href="#symbols" class="nb">Symbols</a><a href="#rules" class="nb">Key rules</a><span class="lbl" aria-hidden="true">Lesson</span>`+LESSONS.map(l=>`<a href="#lesson-${l.n}" class="num" aria-label="Lesson ${l.n}">${l.n}</a>`).join('');
+nav.innerHTML=`<a href="#symbols" class="nb">Symbols</a><span class="lbl" aria-hidden="true">Lesson</span>`+LESSONS.map(l=>`<a href="#lesson-${l.n}" class="num" aria-label="Lesson ${l.n}">${l.n}</a>`).join('');
 const links=[...nav.querySelectorAll('a')];
 const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
 const navEl=document.querySelector('nav.lessons');
 // phones: one button names the current section and opens the full list
 const jump=document.getElementById('jump'), jumpMenu=document.getElementById('jumpmenu');
-const SEC=[['Symbols','The marks and their colours','ـَ'],['Key rules','Heavy letters, qalqala, sun and moon…','✤'],...LESSONS.map(l=>[`Lesson ${l.n}`,l.en,l.n])];
-document.getElementById('jumplist').innerHTML=SEC.map(([t,s,o],i)=>`<li><a href="${links[i].getAttribute('href')}"><span class="o${i<2?' s':''}" aria-hidden="true">${o}</span><span><b>${esc(t)}</b><small>${esc(s)}</small></span></a></li>`).join('');
+const SEC=[['Symbols','The marks and their colours','ـَ'],...LESSONS.map(l=>[`Lesson ${l.n}`,l.en,l.n])];
+document.getElementById('jumplist').innerHTML=SEC.map(([t,s,o],i)=>`<li><a href="${links[i].getAttribute('href')}"><span class="o${i<1?' s':''}" aria-hidden="true">${o}</span><span><b>${esc(t)}</b><small>${esc(s)}</small></span></a></li>`).join('');
 const jumpLinks=[...jumpMenu.querySelectorAll('a')];
 function setJump(open){ jumpMenu.hidden=!open; jump.setAttribute('aria-expanded',String(open)); if(open){ const a=jumpLinks[cur]; a&&a.scrollIntoView({block:'nearest'}); } }
 jump.addEventListener('click',()=>setJump(jumpMenu.hidden));
@@ -1530,13 +1553,54 @@ jumpMenu.addEventListener('click',e=>{ if(e.target.closest('a')) setJump(false);
 document.addEventListener('click',e=>{ if(!jumpMenu.hidden&&!e.target.closest('nav.lessons')) setJump(false); });
 const navH=()=>document.documentElement.style.setProperty('--navh',navEl.offsetHeight+'px');
 let ticking=false, cur=0;
-function spy(){ticking=false;cur=0;const lim=navEl.offsetHeight+60;secs.forEach((s,i)=>{if(s.offsetParent&&s.getBoundingClientRect().top<lim)cur=i});
+function spy(){ticking=false; if(tab==='rules') return; cur=0;const lim=navEl.offsetHeight+60;secs.forEach((s,i)=>{if(s.offsetParent&&s.getBoundingClientRect().top<lim)cur=i});
   links.forEach((a,i)=>{a.classList.toggle('on',i===cur); if(i===cur)a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current')});
   jumpLinks.forEach((a,i)=>{ if(i===cur) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
-  jump.querySelector('.jn').textContent=SEC[cur][0]; jump.querySelector('.jt').textContent=cur>1?SEC[cur][1]:'';
+  jump.querySelector('.jn').textContent=SEC[cur][0]; jump.querySelector('.jt').textContent=cur>0?SEC[cur][1]:'';
   const on=links[cur]; if(on&&on.offsetParent){const r=on.getBoundingClientRect(),pr=nav.getBoundingClientRect(); if(r.left<pr.left||r.right>pr.right) nav.scrollLeft+=r.left-pr.left-40;}
   try{localStorage.setItem('nq-sec',secs[cur].id)}catch(e){}}
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});
+
+/* ---------- tabs: Book, and Rules & notes ----------
+   Both live in this page and switch by hash (#book, #rules, #rules-…, #keyrules), so a tab can be bookmarked.
+   Each tab keeps its own scroll spot: check a rule mid-lesson, tap Book, and you are back on the same line.
+   The tab is saved (nq-tab) so the home-screen app reopens where it was; nq-view is With notes / Book only. */
+const RNAV=[['rules-letter','<span class="long">On a </span>letter'],['rules-stop','<span class="long">When you </span>stop'],['rules-between','Between<span class="long"> words</span>'],['keyrules','Other<span class="long"> rules</span>']];
+document.getElementById('rnav').innerHTML=RNAV.map(([id,t])=>`<a href="#${id}" class="rl"><span>${t}</span></a>`).join('');
+const tabBtns=[...document.querySelectorAll('[data-tab]')];
+const bookview=document.getElementById('bookview'), rulesview=document.getElementById('rulesview');
+let tab='book'; const tabY={book:null,rules:null};
+function showView(name,opts={}){
+  if(name!==tab){
+    stopAudio(); closePanel(); setJump(false);
+    tabY[tab]=scrollY;
+    tab=name;
+    bookview.hidden=name!=='book'; rulesview.hidden=name!=='rules';
+    document.body.classList.toggle('tab-rules',name==='rules');
+    tabBtns.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===name)));
+    try{localStorage.setItem('nq-tab',name)}catch(e){}
+    navH();
+    const el=opts.scrollTo&&document.getElementById(opts.scrollTo);
+    if(el) el.scrollIntoView();
+    else if(tabY[name]!=null) scrollTo(0,tabY[name]);
+    else document.getElementById(name==='rules'?'rgridsec':'symbols').scrollIntoView();
+    spy();
+  } else if(opts.scrollTo){ const el=document.getElementById(opts.scrollTo); if(el) el.scrollIntoView(); }
+}
+tabBtns.forEach(b=>b.addEventListener('click',()=>{
+  history.replaceState(null,'',location.pathname+location.search+'#'+b.dataset.tab);
+  showView(b.dataset.tab);
+}));
+// where a hash belongs: 'rules' or 'book' (with an element to scroll to), or null if it is not ours
+function hashTarget(h){
+  if(h==='rules') return ['rules',null];
+  if(h==='book') return ['book',null];
+  const el=h&&document.getElementById(h);
+  if(h==='keyrules'||h.startsWith('rules-')) return ['rules',el?h:null];
+  if(el&&bookview.contains(el)) return ['book',h];
+  return null;
+}
+addEventListener('hashchange',()=>{ const t=hashTarget(decodeURIComponent(location.hash.slice(1))); if(t) showView(t[0],{scrollTo:t[1]}); });
 
 /* ---------- view: with notes / book only ---------- */
 const viewBtns=[...document.querySelectorAll('.view button')];
@@ -1554,7 +1618,7 @@ viewBtns.forEach(b=>b.addEventListener('click',()=>{
 try{ if(localStorage.getItem('nq-view')==='book') setView('book'); }catch(e){}
 navH(); addEventListener('resize',navH);
 spy();
-if(!location.hash){try{const s=localStorage.getItem('nq-sec'); if(s&&document.getElementById(s)&&s!=='symbols') document.getElementById(s).scrollIntoView();}catch(e){}}
+// the saved tab or the hash is opened at the very end of this script, once everything it uses exists
 
 /* ---------- pick up corrections ----------
    An iPhone home-screen app can bring this page back from memory for days without loading it again, so a corrected
@@ -1676,6 +1740,17 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{ if(e.key!==' '||!e.target.closest) return;
   if(player.hidden?(panel&&cellKey(e)):(e.target.closest('button')&&!e.target.closest('.player'))) e.preventDefault(); });
 
+/* ---------- open the saved tab, or the one the hash names ---------- */
+{ const h=decodeURIComponent(location.hash.slice(1)), t=hashTarget(h);
+  if(t&&t[0]==='rules') showView('rules',{scrollTo:t[1]});
+  else if(!h||h==='book'){
+    let saved=null, sec=null; try{ saved=localStorage.getItem('nq-tab'); sec=localStorage.getItem('nq-sec'); }catch(e){}
+    if(sec==='rules') showView('rules',{scrollTo:'keyrules'});             // saved before Key rules moved to its own tab
+    else if(saved==='rules') showView('rules');
+    else if(sec&&sec!=='symbols'&&document.getElementById(sec)) document.getElementById(sec).scrollIntoView();
+  }
+}
+
 /* ---------- checks ----------
    Open the page with ?check and it tests itself, writing PASS/FAIL lines into <pre id="checks"> (tools/check.sh reads them).
    A check returns true, or a string saying what went wrong; it may be async. Saved settings and the hash are put back after. */
@@ -1689,6 +1764,35 @@ CHECKS.push(
   ['stop-tanween-damm',()=>stopIs('أَحَدٌ','أَحَدۡ')],
   ['stop-long-vowel',()=>stopForm('وَٱلضُّحَىٰ')==='وَٱلضُّحَىٰ'||stopForm('وَٱلضُّحَىٰ')],
   ['stop-hamza-tanween',()=>{ const a=stopIs('جَزَآءً','جَزَآءَا'); return a!==true?a:(/aa$/.test(analyse(stopForm('جَزَآءً')).together)||analyse(stopForm('جَزَآءً')).together); }]
+);
+/* two tabs: Book, and Rules & notes */
+// two frames, or 60 ms if frames don't come (headless Chrome may not paint)
+const frame=()=>new Promise(r=>{ requestAnimationFrame(()=>requestAnimationFrame(r)); setTimeout(r,60); });
+const go=async h=>{ if(location.hash===h) history.replaceState(null,'',location.pathname+location.search);
+  await new Promise(r=>{ addEventListener('hashchange',r,{once:true}); setTimeout(r,600); location.hash=h; }); await frame(); };
+const $=s=>document.querySelector(s), shown=el=>!!el&&!el.closest('[hidden]')&&getComputedStyle(el).display!=='none';
+const tabTo=async t=>{ $(`[data-tab="${t}"]`).click(); await frame(); };
+const navBottom=()=>document.querySelector('nav.lessons').getBoundingClientRect().bottom;
+CHECKS.push(
+  ['tabs-exist',()=>document.querySelectorAll('[data-tab]').length===2||'found '+document.querySelectorAll('[data-tab]').length],
+  ['rules-hash-shows-rules',async()=>{ await go('#rules'); return (shown($('#rulesview'))&&!shown($('#bookview')))||'rulesview shown='+shown($('#rulesview'))+', bookview shown='+shown($('#bookview')); }],
+  ['old-rules-hash',async()=>{ await go('#book'); await go('#keyrules'); const r=$('#keyrules')&&$('#keyrules').getBoundingClientRect();
+    return (shown($('#rulesview'))&&r&&r.top>=0&&r.top<innerHeight)||'rules shown='+shown($('#rulesview'))+', keyrules top='+(r&&r.top); }],
+  ['lesson-hash-switches-view',async()=>{ await go('#rules'); await go('#lesson-11'); const t=$('#lesson-11').getBoundingClientRect().top-navBottom();
+    return (shown($('#bookview'))&&!shown($('#rulesview'))&&Math.abs(t)<200)||'book shown='+shown($('#bookview'))+', lesson-11 is '+Math.round(t)+'px below the nav'; }],
+  ['player-hidden-in-rules',async()=>{ const p=$('#player'), was=p.hidden; p.hidden=false;
+    await tabTo('rules'); const inRules=shown(p); await tabTo('book'); const inBook=shown(p); p.hidden=was;
+    return (!inRules&&inBook)||`player shown in rules=${inRules}, in book=${inBook}`; }],
+  ['no-rules-links-left',()=>{ const bad=[...document.querySelectorAll('a[href="#rules"]')].filter(a=>!a.closest('.tabs'));
+    const kr=document.querySelectorAll('#lessonsout a[href="#keyrules"]').length;
+    return (!bad.length&&kr>=2)||`${bad.length} old #rules links, ${kr} links to #keyrules in the lessons`; }],
+  ['book-scroll-restored',async()=>{ await go('#lesson-9'); const before=$('#lesson-9').getBoundingClientRect().top;
+    await tabTo('rules'); await tabTo('book'); const after=$('#lesson-9').getBoundingClientRect().top;
+    return Math.abs(after-before)<40||`lesson-9 top was ${Math.round(before)}, now ${Math.round(after)}`; }],
+  ['bookmode-scoped',async()=>{ const was=document.body.classList.contains('bookmode'); setView('book');
+    await tabTo('rules'); const ok=shown($('#keyrules'))&&shown($('#rgrid'))&&!shown($('nav .view'));
+    const why=`keyrules shown=${shown($('#keyrules'))}, grid shown=${shown($('#rgrid'))}, view toggle shown=${shown($('nav .view'))}`;
+    await tabTo('book'); setView(was?'book':'notes'); return ok||why; }]
 );
 if(/[?&]check\b/.test(location.search)) addEventListener('load',async()=>{
   if(document.fonts) await document.fonts.ready;
