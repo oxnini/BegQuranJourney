@@ -312,6 +312,7 @@ body.tab-rules.pl-on{padding-bottom:0}
 .rcard .rseven{columns:2 10rem;margin:.2rem 0 .4rem;padding-inline-start:1.4rem}
 .rcard .rseven li{break-inside:avoid}
 .rcard .teacher{border-inline-start:3px double var(--b-green);padding:2px 0 2px 12px;margin:.6rem 0}
+.rcard .teacher small{font-family:var(--sans,inherit);text-transform:none;letter-spacing:0;font-weight:400;font-size:.82rem;color:#55513F}
 .rcard .teacher b{font-family:var(--sc);text-transform:lowercase;letter-spacing:.05em;font-size:.95rem;color:var(--b-green)}
 .rcard .teacher p{margin:.15rem 0 0}
 .rcard .added{font-size:.9rem;color:#55513F;font-style:italic}
@@ -1582,13 +1583,13 @@ if(document.fonts) document.fonts.ready.then(()=>fixLayers(document)); else fixL
    (Hafs, checked against quran.com's Uthmani text), then the teacher's words where she has covered it.
    Ex: w = the word as printed, at = sūra:āya, say = how it sounds (worked out from the word when left out),
    stop = show written → said when you stop on it, a = the Husary clip (RULEA). */
-const T5='From my teacher · 5 Dec 2026', VEND_TILE='<span class="vend"></span>';
+const T5='From class · 5 Dec 2026 <small>(my notes, not her exact words)</small>', VEND_TILE='<span class="vend"></span>';
 const RULES_WASL='An alif with a small <b>ṣād head</b> on top. It only ever comes at the <b>start of a word</b>, and what decides whether you say it is where you <b>start reading</b>, not where it sits in the word.<br><b>Say it</b> when you begin on that word, at the start or after a stop: <span class="ar" style="font-size:1.2rem">ٱلۡحَمۡدُ</span> “al-ḥamdu”.<br><b>Skip it</b> when you carry on from the word before, including a joined وَ فَ بِ كَ لِ: <span class="ar" style="font-size:1.2rem">وَٱلۡفَجۡرِ</span> “wal-fajr”, <span class="ar" style="font-size:1.2rem">مَا ٱلۡقَارِعَةُ</span> “mal-qāriʿa” (a long vowel before it goes short).<br>Starting on it: before ال it is “a”. On other words it is “i”, or “u” when the third letter has a damma: <span class="ar" style="font-size:1.2rem">ٱهۡدِنَا</span> “ihdinā”, <span class="ar" style="font-size:1.2rem">ٱنظُرۡ</span> “unẓur”.<br>The ordinary hamza <span class="ar" style="font-size:1.2rem">أ إ ء</span> is different: it is <b>always</b> said.';
 const RULECARDS=[
  {id:'letter',title:'On a letter',tiles:[
   {id:'zero-round',mark:'ا۟',label:'Round zero',todo:'Never read this letter, whether you stop or carry on.',
    ex:[{w:'يَتۡلُوا۟',at:'2:129',say:'yat-luu (no alif)'},{w:'قَوَارِيرَا۟',at:'76:16',say:'qa-waa-rii-ra, read on into the next word'}],
-   teacher:'“The alif is never pronounced.”',
+   teacher:'The alif with this mark is never pronounced.',
    src:'Madani-print mushaf notes. Words checked on quran.com.'},
   {id:'zero-oval',mark:'ا۠',label:'Oval zero',todo:'Skip the alif when reading on. Say it when you stop.',
    ex:[{w:'أَنَا۠',at:'2:258',say:'read on: “a-na”, short'},{w:'ٱلظُّنُونَا۠',at:'33:10',say:'end of the verse, stopped: “aẓ-ẓu-nuu-naa”'},{w:'قَوَارِيرَا۠',at:'76:15',say:'end of the verse, stopped: “qa-waa-rii-raa”. The next verse starts with the same word under a round zero: never said.'}],
@@ -1596,8 +1597,8 @@ const RULECARDS=[
     [['أَنَا۠','everywhere, e.g. 2:258, 26:20'],['لَّـٰكِنَّا۠','18:38'],['ٱلظُّنُونَا۠','33:10'],['ٱلرَّسُولَا۠','33:66'],['ٱلسَّبِيلَا۠','33:67'],['قَوَارِيرَا۠','76:15, the first of the two'],['سَلَـٰسِلَا۠','76:4']]
     .map(([w,at])=>`<li><span class="ar" lang="ar">${w}</span> <span class="at">${at}</span></li>`).join('')+'</ol>'+
     '<p><span class="ar">سَلَـٰسِلَا</span> is printed with the oval, as the book prints it (Lesson 17 table). Some prints, quran.com among them, show it with the round zero. In Hafs you may stop on it with or without the alif.</p>',
-   teacher:'“It comes on seven words. If you stop on the word you pronounce it; if you connect to the next word you don’t. Usually it isn’t pronounced, because you wouldn’t stop in those places.”',
-   check:'how she wants you to stop on <span class="ar">سَلَـٰسِلَا</span> (76:4): with the alif or without.',
+   teacher:'It comes on seven words. If you stop on the word you pronounce the alif; if you join it to the next word you don’t. With <span class="ar">أَنَا</span> you usually carry on, so its alif is usually not said.',
+   check:'how she wants you to stop on <span class="ar">سَلَـٰسِلَا</span> (76:4): with the alif or without. And whether she said the alif is “usually not said” about <span class="ar">أَنَا</span> only: four of the seven (33:10, 33:66, 33:67, 76:15) end a verse, where you would normally stop and say it.',
    src:'Madani-print mushaf notes. The seven words checked on quran.com, 5 Dec 2026.'},
   {id:'wasl-alif',mark:'ٱ',label:'Joining alif',todo:'Say it only when you start on this word. Skip it when carrying on.',
    ex:[{w:'ٱلۡحَمۡدُ',at:'1:2',say:'starting here: “al-ḥam-du”'},{w:'وَٱلۡفَجۡرِ',at:'89:1',say:'carried on from وَ: “wal-faj-ri”'}],
@@ -1611,17 +1612,17 @@ const RULECARDS=[
   {id:'stop-vowel',mark:'ـَ ـُ ـِ',label:'Vowel at the end',todo:'Drop the last vowel: end on a sukoon.',
    ex:[{w:'ٱلۡعَـٰلَمِينَ',at:'1:2',stop:1},{w:'ٱلرَّحِيمِ',at:'1:3',stop:1},{w:'نَسۡتَعِينُ',at:'1:5',stop:1}],
    body:'<p>Standard tajweed: a long vowel just before it may be stretched to 2, 4 or 6 counts.</p>',
-   teacher:'“You pause on the sukoon. You wouldn’t say the fatha, damma or kasra. A final waw with a fatha ends on just the w sound.”',
+   teacher:'You pause on a sukoon: you don’t say the last fatha, damma or kasra. A final waw with a fatha ends on just the w sound.',
    src:'From class. Verse ends from al-Fātiḥa.'},
   {id:'stop-fath',mark:'ـًا',label:'Double fatha',todo:'Say a long “aa” (2 counts), not “an”.',
    ex:[{w:'أَلۡفَافًا',at:'78:16',stop:1},{w:'وِفَاقًا',at:'78:26',stop:1}],
    body:()=>`<p>The same when there is no alif after it, on a hamza: <span class="ar" lang="ar">جَزَآءً</span> → <span class="ar" lang="ar">${stopForm('جَزَآءً')}</span> “${analyse(stopForm('جَزَآءً')).together}” (78:26, if you stopped there). On a closed taa it is different: see <a href="#rules-stop-taa">ة</a>.</p>`,
-   teacher:'“Double fatha becomes one fatha with a stretch, like an alif.”',
+   teacher:'A double fatha becomes one fatha with a stretch, like an alif.',
    src:'From class.'},
   {id:'stop-taa',mark:'ـة',label:'Closed taa',todo:'Say it as h: ه with a sukoon.',
    ex:[{w:'ٱلۡقَارِعَةُ',at:'101:1',stop:1},{w:'لُّمَزَةٍ',at:'104:1',stop:1}],
    body:'<p>With a tanween too, even a double fatha: <span class="ar">ةً</span> becomes h, not “aa”.</p>',
-   teacher:'“A closed taa (taa marbūṭa) changes to a haa with a sukoon.”',
+   teacher:'A closed taa (taa marbūṭa) changes to a haa with a sukoon.',
    src:'From class.'},
   {id:'stop-damm-kasr',mark:'ـٌ ـٍ',label:'Double damma or kasra',todo:'Drop the n and the vowel: end on a sukoon.',
    ex:[{w:'أَحَدٌ',at:'112:1',stop:1},{w:'خَوۡفٍۭ',at:'106:4',stop:1}],
