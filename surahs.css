@@ -51,24 +51,40 @@ a.qbackto span{font:700 1.5rem/1 var(--serif);color:var(--ink-r);margin-top:-3px
 .qsrc{font-size:.84rem;color:var(--muted);margin:26px 0 0;line-height:1.45}
 .qf{margin:14px 0 0}
 .qf p{max-width:65ch}
-/* five weeks at a glance */
-.qcal{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
-.qwk{display:grid;grid-template-columns:repeat(7,38px);border:1px solid var(--grid);background:var(--grid);gap:1px;color:#6A6550}
-.qwk i,.qwk span{background:var(--paper);display:grid;place-items:center;font:500 .85rem var(--ui);font-variant-numeric:tabular-nums}
+/* a month at a glance, and the day you tap */
+.qcal{display:grid;grid-template-columns:auto 1fr;gap:0 26px;align-items:start}
+.qmon{grid-column:1;display:flex;align-items:center;justify-content:space-between;color:var(--ink)}
+.qmon b{font:700 1.1rem var(--serif);font-variant-numeric:lining-nums}
+.qmon button{appearance:none;border:0;background:none;width:44px;height:44px;font:700 1.6rem/1 var(--serif);color:var(--ink-r);cursor:pointer}
+.qmon button:disabled{opacity:.25;cursor:default}
+.qwk{grid-column:1;display:grid;grid-template-columns:repeat(7,42px);border:1px solid var(--grid);background:var(--grid);gap:1px;color:#6A6550}
+.qday{grid-column:2;grid-row:2;min-width:0}
+.qday h4{font:700 1.1rem var(--serif);margin:0 0 4px}
+.qkey{grid-column:1/-1}
+.qwk button{appearance:none;border:0;padding:0;color:inherit;cursor:pointer}
+.qwk i,.qwk span,.qwk button{background:var(--paper);display:grid;place-items:center;font:500 .85rem var(--ui);font-variant-numeric:tabular-nums}
 .qwk i{height:22px;font:700 .8rem var(--sc)}
-.qwk span{height:30px}
+.qwk :is(span,button){height:36px}
 .qwk .off{color:#C9C09A}
 .qwk .did{background:var(--b-green);color:#fff;font-weight:700}
 .qwk .lis{background:#CFE0CC;color:var(--b-ink)}
 .qwk .now{box-shadow:inset 0 0 0 2px var(--b-red)}
-.qkey{margin:0;font-size:.95rem;color:var(--muted);line-height:1.7}
+.qwk .sel{box-shadow:inset 0 0 0 3px var(--b-gold)}
+:is(.qwk,.qmon) button:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.qkey{margin:10px 0 0;font-size:.95rem;color:var(--muted);line-height:1.7}
 .qkey b{color:var(--ink)}
 .k{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:2px;border:1px solid var(--grid)}
 .k.did{background:var(--b-green)}.k.lis{background:#CFE0CC;margin-left:10px}
-.qlog h4{font:700 1rem var(--serif);margin:12px 0 2px}
-.qlog ul{list-style:none;margin:0;padding:0}
-.qlog li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
-.qlog time{flex:none;min-width:4.6em;color:var(--muted);font-variant-numeric:tabular-nums}
+.qlog{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.qlog li{display:grid;grid-template-columns:6.6em 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.qhist{color:var(--muted);font-size:.95rem}
+.qol{margin:8px 0;padding-left:1.3em}.qol li{margin:8px 0;max-width:62ch}.qol .qbtns{display:flex;margin:8px 0 0}
+#qkey{width:100%;height:46px;font:400 1rem var(--ui);padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+#qkey:focus-visible{outline:3px solid var(--link)}
+/* on to the next surah */
+.qnext{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:34px;font:700 1rem var(--sc);text-transform:lowercase;letter-spacing:.03em;color:var(--b-green);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap}
+.qnext:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+#sbar .pl-info{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
 .qbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .qbtns :is(button,a){appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 16px;border:1px solid var(--frame);background:var(--card);color:var(--ink);font:700 1rem var(--sc);text-transform:lowercase;letter-spacing:.04em;text-decoration:none;cursor:pointer}
 .qbtns .go{background:var(--b-green);border-color:var(--b-green);color:#fff}
@@ -158,7 +174,7 @@ textarea:focus-visible{outline:3px solid var(--link);outline-offset:0}
 #sbar .qbtns svg{width:18px;height:18px}
 #sbar .qbtns .pz{display:none}#sbar .qbtns .on .pz{display:block}#sbar .qbtns .on .sp{display:none}
 .qres{display:flex;align-items:center;gap:0;margin-top:8px;border:1px solid var(--b-ink)}
-.qres span{flex:1 0 auto;padding:0 10px;font:700 .95rem var(--serif)}
+.qrh{flex:2 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 12px;font:700 .98rem var(--serif)}
 .qres button{appearance:none;flex:1 1 auto;border:0;border-inline-start:1px solid var(--b-ink);background:#FFFDF1;color:var(--b-ink);min-height:46px;padding:0 8px;font:700 .98rem var(--serif);cursor:pointer;white-space:nowrap}
 .qres button[data-res="2"]{color:var(--b-green)}.qres button[data-res="0"]{color:var(--b-red)}
 .qres button:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
@@ -174,13 +190,15 @@ textarea:focus-visible{outline:3px solid var(--link);outline-offset:0}
   .seg button{padding:0 11px}
   .qv{padding-inline:10px}
   .qset button{font-size:.88rem;letter-spacing:.02em}
+  .qcal{display:block}
   .qwk{grid-template-columns:repeat(7,1fr);width:100%}
-  .qwk span{height:34px}
+  .qwk :is(span,button){height:40px}
+  .qday{margin-top:14px}
   .qhd{margin-top:26px}
   .qrow{gap:10px;padding-inline:10px}.qdue{width:84px}
   .qo{width:46px;height:31px}
   .qres{display:grid;grid-template-columns:repeat(3,1fr)}
-  .qres span{grid-column:1/-1;padding:1px 10px 2px;font-size:.92rem;text-align:center;border-bottom:1px solid var(--b-ink);background:var(--paper)}
+  .qrh{grid-column:1/-1;padding:0 10px;border-bottom:1px solid var(--b-ink);background:var(--paper)}
   .qres button:first-of-type{border-inline-start:0}
 }
 @media (max-width:374px){
@@ -188,6 +206,7 @@ textarea:focus-visible{outline:3px solid var(--link);outline-offset:0}
   .qset{flex-wrap:wrap}.qset button[data-size]{flex:1 0 40%}.qset button:nth-child(3){border-inline-start:0}.qset button:nth-child(n+3){border-top:1px solid #D9CE9C}
   .qrow .qar{display:none}
   #sbar .pl-opts{flex-wrap:wrap}.qmode{flex:1 0 100%}#sbar .qturn{flex:1;text-align:center;justify-content:center}
+  .qnext{font-size:.84rem;letter-spacing:0}.qrh{gap:8px;font-size:.92rem;white-space:nowrap}
   #sbar .qbtns :is(button,a){font-size:.9rem;padding:0 4px;letter-spacing:.02em}
 }
 @media (prefers-reduced-motion:reduce){.qv,.qw{transition:none}}

@@ -11,7 +11,13 @@ Asked for 24 Dec 2026, with quran411's surah page as the model (previous / next 
 - **Transliteration** comes from the lessons' own spelling engine, read joined up and stopped at the verse end.
 - **Review dates**: smooth 1, 3, 7, 14, 30 days; a few slips 2 days and one step back; needs work tomorrow, from the start.
   Reciting early is logged but does not push the date out. The person judges how it went; the page never listens or marks.
-- **The list, log and notes stay on the device** (localStorage `nq-hifz`). Back up = copy or file; restore merges, newest copy of each surah wins.
+- **The list, log and notes are saved on the device** (localStorage `nq-hifz`). Back up = copy or file; restore merges, newest copy of each surah wins.
+- **Phone and Mac together** (optional, added later on 25 Dec): one file in a secret gist in the person's own GitHub account, reached with a
+  fine-grained key that can only write gists. No server. Each device merges and writes back; removals and undos are remembered (`x`) so the
+  other copy can't bring them back. The key is in `nq-sync`, never in a backup or in this repo. The second device gets key + gist id as one code,
+  because GitHub's list may leave the gist out.
+- **The log is a month calendar**; the picked day shows one line per surah, so the page doesn't grow with the log (kept to 12,000 entries).
+- **Next surah** is one tap from Read and From memory: a due one first, else the next on the same list.
 - **"My turn"** puts the pause inside the clip, because a locked phone stops timers.
 
 ## Files

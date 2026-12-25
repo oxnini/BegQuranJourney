@@ -1,6 +1,7 @@
 /* The Surahs tab: the surahs you are learning and the ones you know, a verse-by-verse reader, reciting from memory, and the log.
    Data: surah-data.js (built by tools/build_surahs.py). It borrows the spelling engine and the shared <audio> from the main page (window.NQ).
-   Your list and log are saved on this device only (localStorage nq-hifz); "Back up" copies them out and in. */
+   Your list and log are saved on this device (localStorage nq-hifz). "Phone and Mac together" can also keep them the same on two devices,
+   through a secret gist in your own GitHub account; "Back up" copies them out and in by hand. */
 (function(){
 'use strict';
 const NQ=window.NQ, Q=window.SURAHS;
@@ -53,35 +54,59 @@ function schedule(r,res,today){
   if(res===1) return {step:Math.max(0,r.step-1),due:plus(today,2)};
   return {step:0,due:plus(today,1)};
 }
-const fresh=st=>({st,known:[],at:1,step:0,due:st==='known'?day():null,note:'',up:Date.now()});
-function seed(){ const s={}; [114,113,112,109,108].forEach(n=>{s[n]=fresh('known')}); [111,110].forEach(n=>{s[n]=fresh('learn')}); Object.values(s).forEach(r=>{r.up=0}); return {v:1,s,log:[]}; }
+const fresh=st=>({st,known:[],at:1,step:0,due:st==='known'?day():null,note:'',nu:0,up:Date.now()});
+function seed(){ const s={}; [114,113,112,109,108].forEach(n=>{s[n]=fresh('known')}); [111,110].forEach(n=>{s[n]=fresh('learn')}); Object.values(s).forEach(r=>{r.up=0}); return {v:1,s,log:[],x:{},dev:{}}; }
 // anything read back in (this device, or a pasted backup) is rebuilt field by field, so nothing odd gets in
+const MAXLOG=12000, DEVICES=['iPhone','iPad','Mac','Android','Computer'];   // 12,000 entries is years of practice, and about half of what a gist can hold
 const isDay=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 function clean(o){
   if(!o||typeof o!=='object'||!o.s||typeof o.s!=='object') return null;
-  const out={v:1,s:{},log:[]};
+  const out={v:1,s:{},log:[],x:{},dev:{}};
   for(const n of ALL){ const r=o.s[n]; if(!r||(r.st!=='learn'&&r.st!=='known')) continue; const N=count(n), int=(x,a,b,d)=>Number.isInteger(x)&&x>=a&&x<=b?x:d;
     out.s[n]={st:r.st,known:[...new Set(Array.isArray(r.known)?r.known:[])].filter(v=>Number.isInteger(v)&&v>=1&&v<=N).sort((a,b)=>a-b),at:int(r.at,1,N,1),step:int(r.step,0,STEPS.length-1,0),
-      due:r.st==='known'?(isDay(r.due)?r.due:day()):null,note:typeof r.note==='string'?r.note.slice(0,4000):'',up:Number.isFinite(r.up)?r.up:0}; }
+      due:r.st==='known'?(isDay(r.due)?r.due:day()):null,note:typeof r.note==='string'?r.note.slice(0,4000):'',nu:Number.isFinite(r.nu)?r.nu:r.note?(r.up||1):0,up:Number.isFinite(r.up)?r.up:0}; }
   for(const e of Array.isArray(o.log)?o.log:[]) if(e&&Number.isFinite(e.t)&&Q[e.s]&&'rvml'.includes(e.k)&&String(e.k).length===1)
     out.log.push({t:e.t,s:+e.s,k:e.k,...(e.k==='r'?{r:[0,1,2].includes(e.r)?e.r:1}:{}),...(e.k==='v'?{a:Math.max(1,Math.min(count(e.s),e.a|0))}:{})});
-  out.log=out.log.sort((a,b)=>a.t-b.t).slice(-3000);
+  // x: what was taken away and when (s110 = a surah, "time,surah,kind" = a log entry), so another device's copy can't bring it back
+  if(o.x&&typeof o.x==='object') for(const k of Object.keys(o.x).sort()) if(/^(s\d{1,3}|\d{1,16},\d{1,3},[rvml])$/.test(k)&&Number.isFinite(o.x[k])) out.x[k]=o.x[k];
+  if(o.dev&&typeof o.dev==='object') for(const k of Object.keys(o.dev).sort().slice(0,12)){ const d=o.dev[k]; if(/^[a-z0-9]{6}$/.test(k)&&d&&DEVICES.includes(d.n)&&isDay(d.t)) out.dev[k]={n:d.n,t:d.t}; }
+  out.log=out.log.sort((a,b)=>a.t-b.t||a.s-b.s||(a.k<b.k?-1:1)).slice(-MAXLOG);
   return out;
+}
+const idOf=e=>[e.t,e.s,e.k].join();
+// is b the newer copy? With the same time on both, pick one by its content, so two devices always settle on the same one
+const core=r=>JSON.stringify([r.st,r.known,r.step,r.due]), newer=(a,b)=>b.up!==a.up?b.up>a.up:core(b)>core(a), newerNote=(a,b)=>b.nu!==a.nu?b.nu>a.nu:b.note>a.note;
+/* Put another copy (a backup, or the one your devices share) together with this one. For each surah the newer copy wins, and the newer note;
+   the logs are added together; anything taken away on either side stays away. */
+function merge(o){
+  for(const k in o.x) S.x[k]=Math.max(S.x[k]||0,o.x[k]);
+  for(const n in o.s){ const a=S.s[n], b=o.s[n]; if(!a){ S.s[n]={...b}; continue; }
+    const note=newerNote(a,b)?b:a; if(newer(a,b)) S.s[n]={...b,at:a.at}; S.s[n].note=note.note; S.s[n].nu=note.nu; }
+  for(const n in S.s) if((S.x['s'+n]||0)>S.s[n].up) delete S.s[n];
+  const have=new Set(S.log.map(idOf)); S.log=S.log.concat(o.log.filter(e=>!have.has(idOf(e)))).filter(e=>!S.x[idOf(e)]);
+  Object.assign(S.dev,o.dev); S=clean(S);
 }
 let S=null;
 function load(){ let o=null, raw=null; try{ raw=localStorage.getItem(KEY); o=clean(JSON.parse(raw)); if(raw&&!o) localStorage.setItem(KEY+'-unread',raw); }catch(e){ try{ if(raw) localStorage.setItem(KEY+'-unread',raw); }catch(x){} } S=o||seed(); }   // anything unreadable is kept aside, not overwritten
 let asked=false;
-function save(){
+function save(quiet){                                          // quiet: nothing the other device needs to know
   try{ localStorage.setItem(KEY,JSON.stringify(S)); }
   catch(e){ say('Your progress couldn’t be saved on this device. Copy a backup from the Surahs page.'); return; }
   if(!asked){ asked=true; try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} }
+  if(!quiet) syncSoon();
 }
 const touch=n=>{ S.s[n].up=Date.now(); };
 const mine=st=>ALL.filter(n=>S.s[n]&&S.s[n].st===st).sort((a,b)=>b-a);
 const due=()=>{ const t=day(); return mine('known').filter(n=>S.s[n].due<=t).sort((a,b)=>S.s[a].due<S.s[b].due?-1:S.s[a].due>S.s[b].due?1:b-a); };
 const lastR=n=>{ for(let i=S.log.length-1;i>=0;i--) if(S.log[i].s===n&&S.log[i].k==='r') return S.log[i]; return null; };
-function logIt(n,k,x={}){ S.log.push({t:Date.now(),s:n,k,...x}); if(S.log.length>3000) S.log.shift(); }
+function logIt(n,k,x={}){ S.log.push({t:Date.now(),s:n,k,...x}); if(S.log.length>MAXLOG) S.log.shift(); }
 function heard(n){ const t=day(); for(let i=S.log.length-1;i>=0&&day(new Date(S.log[i].t))===t;i--) if(S.log[i].s===n&&S.log[i].k==='l') return; logIt(n,'l'); save(); }
+// the surah to go on to: one that is due if there is one, else the next on the same list (memorised, or learning), round and round
+function nextOf(n){
+  const D=due().filter(x=>x!==n), me=S.s[n]; if(!me) return D[0]||null;
+  const list=mine(me.st), i=list.indexOf(n), ring=[...list.slice(i+1),...list.slice(0,i)];
+  return (me.st==='known'?ring.find(x=>D.includes(x)):ring[0])||D[0]||ring[0]||null;
+}
 const nextUnknown=n=>{ const k=S.s[n].known; for(let v=1;v<=count(n);v++) if(!k.includes(v)) return v; return 1; };
 function ago(d){ const g=gap(d,day()); return g<=0?'today':g===1?'yesterday':g<14?`${g} days ago`:`${Math.floor(g/7)} weeks ago`; }
 function when(d){ const g=gap(day(),d); return g<=0?'today':g===1?'tomorrow':g<7?`on ${WD[at(d).getDay()]}`:`in ${g} days`; }
@@ -108,28 +133,30 @@ const oval=n=>`<span class="qo" aria-hidden="true">${n}</span>`;
 const nameHTML=n=>`<span class="qname"><b>${esc(Q[n].n)}</b><small>${esc(Q[n].en)} · <span class="nw">${plural(count(n),'verse')}</span></small></span>`;
 const arName=n=>`<span class="qar ar" lang="ar">${esc(Q[n].ar)}</span>`;
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
-function weekHTML(){
-  // five weeks, Monday first, ending with this week
-  const t=day(), dow=(at(t).getDay()+6)%7, start=plus(t,-dow-28), did={}, heardOn={};
-  S.log.forEach(e=>{ const d=day(new Date(e.t)); if(e.k==='l') heardOn[d]=1; else did[d]=1; });
-  let n=0; for(let i=0;i<7;i++) if(did[plus(t,-i)]||heardOn[plus(t,-i)]) n++;
-  const cells=Array.from({length:35},(_,i)=>{ const d=plus(start,i), c=d>t?'off':did[d]?'did':heardOn[d]?'lis':'';
-    return `<span class="${c}${d===t?' now':''}">${at(d).getDate()}</span>`; }).join('');
-  return `<div class="qcal"><div class="qwk" aria-hidden="true">${['M','T','W','T','F','S','S'].map(x=>`<i>${x}</i>`).join('')}${cells}</div>
-    <p class="qkey"><span class="k did"></span> recited or learned <span class="k lis"></span> listened<br>You practised on <b>${n}</b> of the last 7 days.</p></div>`;
+/* The log is a month at a time: tap a day to see it, one line per surah. So it stays the same length however much is in it. */
+let calM=null, calD=null;                                      // the month on show (its first day) and the day picked; null = today
+const dayName=d=>{ const g=gap(d,day()), x=at(d); return g===0?'Today':g===1?'Yesterday':`${WD[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()]}${d.slice(0,4)===day().slice(0,4)?'':' '+d.slice(0,4)}`; };
+function dayHTML(d){
+  const by=new Map(); S.log.forEach(e=>{ if(day(new Date(e.t))===d){ if(!by.has(e.s)) by.set(e.s,[]); by.get(e.s).push(e); } });
+  if(!by.size) return `<p class="qnone">${d===day()?'Nothing yet today. Recite a surah, tick a verse or press play, and it shows up here.':'Nothing logged this day.'}</p>`;
+  return `<ul class="qlog">${[...by].map(([n,L])=>{ const r=L.filter(e=>e.k==='r').map(e=>RES[e.r]), v=[...new Set(L.filter(e=>e.k==='v').map(e=>e.a))].sort((a,b)=>a-b);
+    const what=[r.length?`recited: ${r.length>3?`${r.length} times, last ${r[r.length-1]}`:r.join(', then ')}`:'',v.length?`learned verse${v.length>1?'s':''} ${v.join(', ')}`:'',L.some(e=>e.k==='m')?'marked as memorised':'',L.some(e=>e.k==='l')?'listened':''].filter(Boolean).join(' · ');
+    return `<li><b>${esc(Q[n].n)}</b><span>${what}</span></li>`; }).join('')}</ul>`;
 }
-function entry(e){
-  const what=e.k==='r'?`recited: ${RES[e.r]}`:e.k==='v'?`learned verse ${e.a}`:e.k==='m'?'memorised':'listened';
-  return `<li><time>${new Date(e.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time><span><b>${esc(Q[e.s].n)}</b> ${what}</span></li>`;
+function calHTML(){
+  const t=day(), first=calM||t.slice(0,8)+'01', x=at(first), start=plus(first,-((x.getDay()+6)%7)), did={}, lis={}, sel=calD||t;
+  S.log.forEach(e=>{ const d=day(new Date(e.t)); if(e.k==='l') lis[d]=1; else did[d]=1; });
+  let n=0; for(let i=0;i<7;i++) if(did[plus(t,-i)]||lis[plus(t,-i)]) n++;
+  const m=first.slice(0,7), days=new Date(x.getFullYear(),x.getMonth()+1,0).getDate(), cells=[], older=S.log.length&&day(new Date(S.log[0].t)).slice(0,7)<m;
+  for(let d=start;d<=plus(first,days-1);d=plus(d,1)){ const c=(did[d]?'did':lis[d]?'lis':'')+(d===t?' now':'')+(d===sel?' sel':'');
+    cells.push(d<first?'<span></span>':d>t?`<span class="off">${at(d).getDate()}</span>`:did[d]||lis[d]||d===t?`<button type="button" class="${c}" data-day="${d}" aria-pressed="${d===sel}" aria-label="${dayName(d)}, ${did[d]?'recited or learned':lis[d]?'listened':'nothing yet'}">${at(d).getDate()}</button>`:`<span>${at(d).getDate()}</span>`); }
+  while(cells.length%7) cells.push('<span></span>');
+  return `<div class="qmon"><button type="button" data-month="-1" aria-label="Earlier month"${older?'':' disabled'}>‹</button><b aria-live="polite">${MO[x.getMonth()]} ${x.getFullYear()}</b><button type="button" data-month="1" aria-label="Later month"${m<t.slice(0,7)?'':' disabled'}>›</button></div>
+    <div class="qwk">${['M','T','W','T','F','S','S'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}${cells.join('')}</div>
+    <div class="qday"><h4>${dayName(sel)}</h4>${dayHTML(sel)}</div>
+    <p class="qkey"><span class="k did"></span> recited or learned <span class="k lis"></span> listened<br>You practised on <b>${n}</b> of the last 7 days. Tap a coloured day to see it.</p>`;
 }
-function logHTML(){
-  if(!S.log.length) return '<p class="qnone">Nothing yet. Recite a surah, tick a verse or press play, and it shows up here.</p>';
-  let out='', d0='', n=0;
-  for(let i=S.log.length-1;i>=0&&n<60;i--,n++){ const e=S.log[i], d=day(new Date(e.t));
-    if(d!==d0){ if(d0) out+='</ul>'; const x=at(d); out+=`<h4>${gap(d,day())<2?(gap(d,day())<1?'Today':'Yesterday'):`${WD[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()]}`}</h4><ul>`; d0=d; }
-    out+=entry(e); }
-  return `<div class="qlog">${out}</ul></div>`;
-}
+const drawCal=()=>{ const c=$('.qcal',view); if(c) c.innerHTML=calHTML(); };
 function homeHTML(){
   const d=due(), L=mine('learn'), K=mine('known'), now=new Date(), rest=ALL.filter(n=>!S.s[n]).sort((a,b)=>a===1?-1:b===1?1:b-a);
   const soon=K.filter(n=>!d.includes(n)).sort((a,b)=>S.s[a].due<S.s[b].due?-1:1)[0];
@@ -155,12 +182,12 @@ function homeHTML(){
       :'<p class="qnone">None yet.</p>'}
 
     <h3 class="qhd">Practice log</h3>
-    ${weekHTML()}
-    <details class="fold lfold qf"><summary>Everything logged <small>${plural(S.log.length,'entry').replace('entrys','entries')}</small></summary>${logHTML()}</details>
+    <div class="qcal">${calHTML()}</div>
     <details class="fold lfold qf" id="qadd"><summary>Add a surah <small>al-Fātiḥah and Juz ʿAmma (78–114)</small></summary>
       <ul class="qrows">${rest.map(n=>`<li><a class="qrow" href="#surah-${n}">${oval(n)}${nameHTML(n)}${arName(n)}</a><button type="button" class="qdue" data-add="${n}">Learn</button></li>`).join('')}</ul></details>
-    <details class="fold lfold qf" id="qback"><summary>Back up or move to another device</summary>
-      <p>Your list, log and notes are saved on this device only: nothing is sent anywhere, and your phone and laptop keep separate copies. Open it from the home-screen icon: a page left in a Safari tab can have its saved data cleared after a week without a visit. To move them, copy a backup here and paste it on the other one. Restoring adds to what is there; it doesn’t wipe it.</p>
+    <details class="fold lfold qf" id="qsync"><summary>Phone and Mac together <small>${link?'on':'off'}</small></summary><div class="qsy">${syncHTML()}</div></details>
+    <details class="fold lfold qf" id="qback"><summary>Back up by hand</summary>
+      <p>Your list, log and notes are saved on this device. On the phone, open this from its home-screen icon: a page left in a Safari tab can have its saved data cleared after a week without a visit. To keep a copy, or carry it over without linking your devices, copy a backup here and paste it on the other one. Restoring adds to what is there; it doesn’t wipe it.</p>
       <div class="qbtns"><button type="button" data-do="copy">Copy backup</button><button type="button" data-do="file">Save as a file</button></div>
       <label class="qlab" for="qpaste">Restore: paste a backup</label><textarea id="qpaste" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="{&quot;v&quot;:1,…"></textarea>
       <div class="qbtns"><button type="button" data-do="restore">Restore</button></div>
@@ -185,13 +212,15 @@ function verseHTML(v){
     <p class="qt"${test&&k<n?' hidden':''}>${sayHTML(sayVerse(d.w.map(w=>w[0])))}</p>
     <p class="qm">${esc(d.t)}</p></li>`;
 }
+function histHTML(n){ const L=S.log.filter(e=>e.s===n&&e.k==='r').slice(-6).reverse(); if(L.length<2) return '';
+  return `<p class="qhist">Last ${L.length} recitals: ${L.map(e=>{ const x=new Date(e.t); return `<span class="nw">${x.getDate()} ${MO[x.getMonth()].slice(0,3)} ${RES[e.r]}</span>`; }).join(' · ')}</p>`; }
 function standHTML(){
   const n=cur, r=S.s[n]; let top;
   if(!r) top=`<p>This one isn’t on your list yet.</p><div class="qbtns"><button type="button" class="go" data-add="${n}">Learn this surah</button><button type="button" data-knew="${n}">I already know it</button></div>`;
   else if(r.st==='learn'){ const k=r.known.length, N=count(n);
     top=`<p>${k===N?`You know all ${N} verses.`:`You know <b>${k}</b> of ${N} verses.`} ${k===N?'When you can recite it start to finish, mark it as memorised and it will come round for review.':'Tick each verse as you learn it.'}</p>
       <div class="qbtns"><button type="button"${k===N?' class="go"':''} data-done="${n}">Mark as memorised</button></div>`; }
-  else { const l=lastR(n); top=`<p>Memorised. ${l?`Last recited ${ago(day(new Date(l.t)))}: ${RES[l.r]}.`:'Not recited here yet.'} Next review: ${when(r.due)}.</p>
+  else { const l=lastR(n); top=`<p>Memorised. ${l?`Last recited ${ago(day(new Date(l.t)))}: ${RES[l.r]}.`:'Not recited here yet.'} Next review: ${when(r.due)}.</p>${histHTML(n)}
       <div class="qbtns"><button type="button" data-learn="${n}">Move back to learning</button></div>`; }
   const i=ALL.indexOf(n), pv=ALL[i-1], nx=ALL[i+1];
   return `<div class="qstand"><h3 class="qhd">Where you are with it</h3>${top}
@@ -226,19 +255,20 @@ function drawBar(){
   bar.hidden=!cur||NQ.tab()!=='surahs'; bar.classList.toggle('t',mode==='test');
   if(!cur) return;
   if(mode==='read') bar.innerHTML=`<div class="pl">
-    <div class="pl-info"><span class="pl-meta" aria-live="polite"></span></div>
+    <div class="pl-info"><span class="pl-meta" aria-live="polite"></span>${nextOf(cur)?`<a class="qnext" href="#surah-${nextOf(cur)}">Next: ${esc(Q[nextOf(cur)].n)} ›</a>`:''}</div>
     <div class="pl-ctl"><button type="button" data-step="-1" aria-label="Previous verse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button>
       <button type="button" class="pp" aria-label="Play"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
       <button type="button" data-step="1" aria-label="Next verse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button></div>
     <div class="pl-opts"><label class="qmode"><span class="qsr">What to play</span><select>${MODES.map(([k,t])=>`<option value="${k}"${k===P.mode?' selected':''}>${t}</option>`).join('')}</select></label>
       <button type="button" class="pl-rep qturn${P.turn?' on':''}" aria-pressed="${!!P.turn}" title="A pause after each verse, long enough to say it back">My turn</button>
       <div class="pl-rate" role="group" aria-label="Speed"><button type="button" data-rate="-.1" aria-label="Slower">−</button><output aria-live="polite"></output><button type="button" data-rate=".1" aria-label="Faster">+</button></div></div></div>`;
-  else if(state==='done'){ const r=S.s[cur], l=lastR(cur), nx=due().filter(n=>n!==cur)[0];
-    const msg=!l?'':r&&r.st==='known'?`Logged: ${RES[l.r]}. ${esc(Q[cur].n)} comes round again ${when(r.due)}.`:`Logged: ${RES[l.r]}.`;
+  else if(state==='done'){ const r=S.s[cur], l=lastR(cur), nx=nextOf(cur), more=due().some(n=>n!==cur), learnt=r&&r.st==='learn'&&l&&l.r===2;
+    const msg=!l?'':r&&r.st==='known'?`Logged: ${RES[l.r]}. ${esc(Q[cur].n)} comes round again ${when(r.due)}.${more?'':' That’s everything for today.'}`:`Logged: ${RES[l.r]}.`;
+    const go=nx?`<a class="${more&&!learnt?'go':''}" href="#surah-${nx}-test">Next: ${esc(Q[nx].n)}</a>`:'', home=`<a class="${more||learnt?'':'go'}" href="#surahs">All surahs</a>`;
     bar.innerHTML=`<div class="pl qdone"><p role="status">${msg} <button type="button" class="qlink" data-do="undo">Undo</button></p>
-      <div class="qbtns">${nx?`<a class="go" href="#surah-${nx}-test">Next: ${esc(Q[nx].n)}</a>`:r&&r.st==='learn'&&l&&l.r===2?`<button type="button" class="go" data-done="${cur}">Mark as memorised</button>`:''}<a href="#surahs">All surahs</a></div></div>`; }
+      <div class="qbtns">${learnt?`<button type="button" class="go" data-done="${cur}">Mark as memorised</button>${go||home}`:more?go+home:home+go}</div></div>`; }
   else bar.innerHTML=`<div class="pl qtest"><div class="qbtns three"><button type="button" data-do="word">Next word</button><button type="button" data-do="verse">Whole verse</button><button type="button" data-do="hear" aria-label="Hear this verse">${ICON} Hear it</button></div>
-    ${S.s[cur]?`<div class="qres" role="group" aria-label="How did it go?"><span>How did it go?</span><button type="button" data-res="2">Smooth</button><button type="button" data-res="1">A few slips</button><button type="button" data-res="0">Needs work</button></div>`:''}</div>`;
+    ${S.s[cur]?`<div class="qres" role="group" aria-label="How did it go?"><span class="qrh"><b>How did it go?</b>${nextOf(cur)?`<a class="qnext" href="#surah-${nextOf(cur)}-test">Skip to ${esc(Q[nextOf(cur)].n)} ›</a>`:''}</span><button type="button" data-res="2">Smooth</button><button type="button" data-res="1">A few slips</button><button type="button" data-res="0">Needs work</button></div>`:''}</div>`;
   ui(); fit();
 }
 const fit=()=>{ document.documentElement.style.setProperty('--sbh',(bar.hidden?0:bar.offsetHeight)+'px'); NQ.navH(); };
@@ -254,7 +284,7 @@ function setV(v,scroll=true){
   v=Math.max(1,Math.min(count(cur),v)); const was=$('.qv.on',view); V=v;
   const el=$('#qv-'+v,view); if(!el) return;
   if(was!==el){ if(was){ was.classList.remove('on'); was.removeAttribute('aria-current'); } el.classList.add('on'); el.setAttribute('aria-current','true'); }
-  if(S.s[cur]&&S.s[cur].at!==v){ S.s[cur].at=v; save(); }
+  if(S.s[cur]&&S.s[cur].at!==v){ S.s[cur].at=v; save(true); }
   if(scroll) bring(el); ui();
 }
 // keep the verse between the sticky top and the bar; a verse taller than that gets its top in view
@@ -377,23 +407,101 @@ function uncover(v,all){                                       // the next word 
   open[v]=all?n:cover(v)+1; setV(v,false); redrawVerse(v); bring($('#qv-'+v,view));
 }
 function result(r){
-  undo=JSON.stringify(S); const q=S.s[cur]; logIt(cur,'r',{r}); if(q.st==='known') Object.assign(q,schedule(q,r,day())); touch(cur); save();
+  act(()=>{ const q=S.s[cur]; logIt(cur,'r',{r}); if(q.st==='known') Object.assign(q,schedule(q,r,day())); touch(cur); });
   NQ.stopAudio(); state='done'; drawBar();
 }
 
 /* ---------- changing your list ---------- */
 function add(n,st){ S.s[n]=fresh(st); if(st==='known') logIt(n,'m'); save(); offline(); }
-function memorised(n){ undo=JSON.stringify(S); const r=S.s[n]; r.st='known'; r.known=Q[n].v.map((_,i)=>i+1); r.step=0; r.due=plus(day(),1); touch(n); logIt(n,'m'); save();
+function memorised(n){ act(()=>{ const r=S.s[n]; r.st='known'; r.known=Q[n].v.map((_,i)=>i+1); r.step=0; r.due=plus(day(),1); touch(n); logIt(n,'m'); });
   say(`${Q[n].n} is memorised. First review tomorrow.`,'Undo',back); }
-function back(){ if(!undo) return; S=clean(JSON.parse(undo)); undo=null; save(); state='play'; draw(); }
+// do something that can be undone. Undo takes back only what this did, so notes typed or progress fetched since are kept
+function act(fn){
+  const a=JSON.parse(JSON.stringify(S)), had=new Set(a.log.map(idOf)); fn(); undo={s:{},log:S.log.filter(e=>!had.has(idOf(e))).map(idOf)};
+  for(const n of ALL) if(JSON.stringify(a.s[n])!==JSON.stringify(S.s[n])) undo.s[n]=a.s[n]||null;
+  save();
+}
+function back(){
+  if(!undo) return; const t=Date.now(), u=undo; undo=null;
+  for(const n in u.s){ const old=u.s[n], c=S.s[n]; if(old){ S.s[n]={...old,up:Math.max(t,(c?c.up:0)+1),...(c?{note:c.note,nu:c.nu}:{})}; delete S.x['s'+n]; } else { delete S.s[n]; S.x['s'+n]=t; } }
+  u.log.forEach(k=>{S.x[k]=t}); S.log=S.log.filter(e=>!S.x[idOf(e)]);
+  save(); state='play'; draw();
+}
 function restore(txt){
   let o=null; try{ o=clean(JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))); }catch(e){}
   if(!o||!Object.keys(o.s).length&&!o.log.length) return false;
-  undo=JSON.stringify(S);
-  for(const n in o.s) if(!S.s[n]||o.s[n].up>S.s[n].up) S.s[n]=o.s[n];                        // the newer copy of each surah wins
-  const id=e=>[e.t,e.s,e.k].join(), have=new Set(S.log.map(id)); o.log.forEach(e=>{ if(!have.has(id(e))) S.log.push(e); });
-  S=clean(S); save(); return true;
+  o.x={}; o.dev={}; for(const n in o.s) if(!S.s[n]) o.s[n].up=Date.now();                     // pasting a backup brings back a surah you had removed
+  act(()=>merge(o)); return true;
 }
+
+/* ---------- the same log on two devices ----------
+   One file in a secret gist in the person's own GitHub account, reached with a key that can only write gists. Each device reads it, puts it together
+   with its own copy (merge), and writes the result back if that changed anything. It runs when the page opens or comes back to the front, and just after
+   a change. If two devices write at the same moment, the entry one of them lost is still on that device and goes up the next time. The key stays in this
+   browser (nq-sync) and only ever goes to api.github.com; it is not part of a backup. */
+const LKEY='nq-sync', GFILE='surah-log.json';
+const KEYURL='https://github.com/settings/personal-access-tokens/new?name=Surah+log&description=Keeps+my+surah+log+the+same+on+my+phone+and+Mac&expires_in=none&gists=write';
+let link=null, syncing=false, again=false, syncT=0;             // link: {t: key, g: gist id, d: this device's id, at: last time it matched, err}
+const device=()=>{ const u=navigator.userAgent; return /iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Macintosh/.test(u)?'Mac':'Computer'; };
+function loadLink(){ link=null; if(TESTING) return; try{ const l=JSON.parse(localStorage.getItem(LKEY)); if(l&&typeof l.t==='string'&&typeof l.d==='string') link=l; }catch(e){} }
+function keepLink(){ if(TESTING) return; try{ link?localStorage.setItem(LKEY,JSON.stringify(link)):localStorage.removeItem(LKEY); }catch(e){} }
+async function gh(path,method='GET',body){
+  const r=await fetch('https://api.github.com/'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+link.t,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(!r.ok) throw Object.assign(new Error('GitHub '+r.status),{status:r.status}); return r.json();
+}
+// what goes up: everything but your place in each surah, which each device keeps for itself
+const shared=o=>{ const c=clean(o); for(const n in c.s) delete c.s[n].at; return JSON.stringify(c); };
+const syncSoon=()=>{ if(!link) return; clearTimeout(syncT); syncT=setTimeout(sync,1200); };
+async function sync(){
+  clearTimeout(syncT); syncT=0; if(!link||navigator.onLine===false) return; if(syncing){ again=true; return; }
+  syncing=true; again=false; const me=link;
+  try{
+    if(!me.g){ const old=(await gh('gists?per_page=100')).find(g=>g.files&&g.files[GFILE]);
+      if(old) me.g=old.id; else me.g=(await gh('gists','POST',{description:'Surah log (Nooraniyah Companion)',public:false,files:{[GFILE]:{content:shared(S)}}})).id;
+      if(link!==me) return; keepLink(); }
+    const f=(await gh('gists/'+me.g)).files[GFILE]; if(link!==me) return;
+    let far=null; if(f){ if(f.truncated) throw new Error('too big'); try{ far=clean(JSON.parse(f.content)); }catch(e){} if(!far) throw new Error('unreadable'); }   // never write over something it can't read
+    const was=shared(S); if(far) merge(far); S.dev[me.d]={n:device(),t:day()};
+    if(shared(S)!==was){ save(true); refreshView(was); }
+    if(!far||shared(S)!==shared(far)) await gh('gists/'+me.g,'PATCH',{files:{[GFILE]:{content:shared(S)}}});
+    me.at=Date.now(); me.err='';
+  }catch(e){ me.err=e.status===401||e.status===403?'key':e.status===404?'gone':e.status||e.name==='TypeError'?'net':'file'; }
+  finally{ syncing=false; if(link===me){ keepLink(); drawSync(); } if(again) syncSoon(); }
+}
+// show what came in from the other device, without disturbing anything being played, recited or typed
+function refreshView(was){
+  if(!cur){ if(!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))){ const op=$$('details[open]',view).map(d=>d.id); drawHome(); op.forEach(id=>{ const d=id&&document.getElementById(id); if(d) d.open=true; }); } return; }
+  const old=JSON.parse(was); if(mode!=='read'||SP.on||card||(document.activeElement&&document.activeElement.id==='qnote')) return;
+  const a={...old.s[cur]}, b={...S.s[cur]}; delete b.at; if(JSON.stringify(a)!==JSON.stringify(b)){ const y=scrollY; draw(); scrollTo(0,y); }
+}
+function syncHTML(){
+  if(!link) return `<p>Keeps your list, log and notes the same on both. They are kept in a secret note (a “gist”) in your own GitHub account. It isn’t listed anywhere, but anyone who had its exact address could read it, so keep private things out of your notes.</p>
+      <ol class="qol"><li><b>Do this once, on your Mac.</b> Open GitHub’s page for making a key. It is already filled in, and the key can only write notes like this one. Press <b>Generate token</b>, confirm, and copy the key.
+        <span class="qbtns"><a href="${KEYURL.replace(/&/g,'&amp;')}" target="_blank" rel="noopener noreferrer">Open GitHub</a></span></li>
+      <li><b>Paste it here</b> and press Link.</li><li><b>On your phone</b>, paste the code this page gives you next. Use that code there, not the GitHub key.</li></ol>
+      <label class="qlab" for="qkey">GitHub key, or the code from your other device</label><input id="qkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="qbtns"><button type="button" data-sync="link">Link</button></div>`;
+  const others=Object.entries(S.dev).filter(([k])=>k!==link.d).map(([,d])=>`${d.n} (last here ${ago(d.t)})`);
+  const at=link.at?new Date(link.at):null, stamp=at?`${day(at)===day()?'':dayName(day(at))+' '}${at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:'';
+  const msg={key:'GitHub didn’t accept the key. It may have been deleted or have run out. Stop on this device, then link again with a new key.',gone:'The shared note is gone from your GitHub account. Everything is still on this device. Stop here, then link again to make a new one.',
+    net:'Couldn’t reach GitHub just now. It will try again by itself.',file:'The shared note can’t be read, so nothing was changed in it. Your log on this device is fine.'}[link.err];
+  return `<p role="status">${msg?`<b>${msg}</b>`:link.at?`This ${device()} is linked and up to date${stamp?` (${stamp})`:''}.`:'Linking…'} ${others.length?`Also linked: ${others.join(', ')}.`:link.at&&!msg?'No other device yet: copy the code below and paste it in this same place on your phone.':''}</p>
+      <div class="qbtns">${link.g?'<button type="button" data-sync="code">Copy code for my other device</button>':''}<button type="button" data-sync="now">Check now</button><button type="button" data-sync="stop">Stop on this device</button></div>
+      <p class="qnone">The code works like a password for your notes on GitHub. Only paste it on your own devices.</p>`;
+}
+function drawSync(){ const el=$('.qsy',view); if(!el||(document.activeElement&&document.activeElement.id==='qkey')) return; el.innerHTML=syncHTML(); $('#qsync summary small',view).textContent=link?'on':'off'; }
+async function syncTap(what){
+  if(what==='link'){ const m=/(github_pat_[A-Za-z0-9_]{20,}|gh[a-z]_[A-Za-z0-9]{20,})(?:\.([0-9a-f]{16,40}))?/.exec($('#qkey',view).value);
+    if(!m){ say('That doesn’t look like a GitHub key or a code from your other device.'); return; }
+    link={t:m[1],g:m[2]||'',d:Math.random().toString(36).slice(2,8).padEnd(6,'0'),at:0,err:''}; document.activeElement&&document.activeElement.blur(); keepLink(); drawSync(); await sync();
+    if(link&&link.at) say('Linked. Your log is now shared.'); }
+  else if(what==='code'){ try{ await navigator.clipboard.writeText(link.t+'.'+link.g); say('Code copied. Paste it in this same place on your other device.'); }catch(e){ say('Couldn’t copy it. Try once more.'); } }
+  else if(what==='now'){ await sync(); if(link&&!link.err) say('Up to date.'); }
+  else if(what==='stop'){ if(link) { delete S.dev[link.d]; } link=null; keepLink(); save(true); drawSync(); say('Stopped on this device. Your log stays here.'); }
+}
+let lookT=0; const look=()=>{ if(document.visibilityState==='visible'&&link&&Date.now()-lookT>8000){ lookT=Date.now(); sync(); } };
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') look(); else if(syncT) sync(); });   // leaving straight after a change: send it now
+addEventListener('focus',look); addEventListener('online',look); setInterval(look,60000);
 
 /* ---------- keep your surahs' audio on the device ---------- */
 let saving=false;
@@ -434,7 +542,7 @@ view.addEventListener('click',e=>{
     else if(d.word) hearWord(b);
     else if(d.play){ SP.single=true; SP.c=1; SP.to=+d.play; closeWord(); play(+d.play); }
     else if(d.know){ const v=+d.know, r=S.s[cur], i=r.known.indexOf(v); if(i<0){ r.known.push(v); r.known.sort((x,y)=>x-y); logIt(cur,'v',{a:v}); }
-      else { r.known.splice(i,1); for(let j=S.log.length-1;j>=0;j--){ const x=S.log[j]; if(x.s===cur&&x.k==='v'&&x.a===v&&day(new Date(x.t))===day()){ S.log.splice(j,1); break; } } }   // ticked by mistake: today's entry goes too
+      else { r.known.splice(i,1); for(let j=S.log.length-1;j>=0;j--){ const x=S.log[j]; if(x.s===cur&&x.k==='v'&&x.a===v&&day(new Date(x.t))===day()){ S.x[idOf(x)]=Date.now(); S.log.splice(j,1); break; } } }   // ticked by mistake: today's entry goes too
       touch(cur); save(); b.setAttribute('aria-pressed',String(i<0)); $('.qstand',view).outerHTML=standHTML(); }
     else if(d.size){ P.size=Math.max(0,Math.min(5,P.size+ +d.size)); saveP(); $('.qread',view).style.setProperty('--qs',[1.6,1.9,2.2,2.6,3,3.5][P.size]+'rem'); }
     else if(d.show){ P[d.show]=P[d.show]?0:1; saveP(); b.setAttribute('aria-pressed',String(!!P[d.show])); layers(); }
@@ -442,7 +550,10 @@ view.addEventListener('click',e=>{
     else if(d.knew){ add(+d.knew,'known'); draw(); say(`${Q[d.knew].n} added to Memorised.`); }
     else if(d.done){ memorised(+d.done); draw(); }
     else if(d.learn){ const r=S.s[d.learn]; r.st='learn'; r.due=null; r.step=0; r.known=[]; touch(+d.learn); save(); draw(); }
-    else if(d.rm){ const n=+d.rm; undo=JSON.stringify(S); delete S.s[n]; save(); draw(); say(`${Q[n].n} removed. Its log entries stay.`,'Undo',back); }
+    else if(d.rm){ const n=+d.rm; act(()=>{ delete S.s[n]; S.x['s'+n]=Date.now(); }); draw(); say(`${Q[n].n} removed. Its log entries stay.`,'Undo',back); }
+    else if(d.day){ calD=d.day; drawCal(); $(`[data-day="${d.day}"]`,view).focus({preventScroll:true}); }
+    else if(d.month){ const x=at(calM||day().slice(0,8)+'01'); x.setMonth(x.getMonth()+ +d.month); calM=day(x); const here=S.log.filter(e=>day(new Date(e.t)).slice(0,7)===calM.slice(0,7)); calD=calM.slice(0,7)===day().slice(0,7)?null:here.length?day(new Date(here[here.length-1].t)):calM; drawCal(); const f=$(`[data-month="${d.month}"]:not([disabled])`,view); if(f) f.focus({preventScroll:true}); }
+    else if(d.sync) syncTap(d.sync);
     else if(d.do==='cover'){ open={}; state='play'; V=1; draw(); scrollTo(0,0); }
     else if(d.do==='copy') copy(JSON.stringify(S));
     else if(d.do==='file') saveFile();
@@ -456,7 +567,7 @@ view.addEventListener('click',e=>{
   const w=t.closest('.qw'); if(w){ openWord(w); return; }
   if(v!==V){ closeWord(); if(SP.on) NQ.stopAudio(); SP.to=v; setV(v); }
 });
-view.addEventListener('input',e=>{ if(e.target.id==='qnote'&&S.s[cur]){ S.s[cur].note=e.target.value; touch(cur); save(); } });
+view.addEventListener('input',e=>{ if(e.target.id==='qnote'&&S.s[cur]){ S.s[cur].note=e.target.value; S.s[cur].nu=Date.now(); save(); } });
 bar.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
   if(b.classList.contains('pp')){ if(SP.on) NQ.stopAudio(); else { closeWord(); start(); } }
@@ -490,10 +601,10 @@ addEventListener('keydown',e=>{
 });
 // a new day, or progress made in another window: show it
 let drawn=day();
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&drawn!==day()){ drawn=day(); if(!cur) drawHome(); } });
-addEventListener('storage',e=>{ if(e.key===KEY){ load(); if(!SP.on&&!(document.activeElement&&document.activeElement.id==='qnote')) draw(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&drawn!==day()){ drawn=day(); calM=calD=null; if(!cur) drawHome(); } });
+addEventListener('storage',e=>{ if(e.key===LKEY) loadLink(); if(e.key===KEY){ load(); if(!SP.on&&!(document.activeElement&&document.activeElement.id==='qnote')) draw(); } });
 addEventListener('resize',fit);
 
-load(); save();
-if(TESTING) window.NQS={schedule,clean,plus,gap,sayVerse,restore,due,units,after,play,start,result,seed,route,get S(){return S},set S(x){S=x;save()},P,SP,day,fresh};
+load(); loadLink(); save(true); sync();
+if(TESTING) window.NQS={schedule,clean,plus,gap,sayVerse,restore,due,units,after,play,start,result,seed,route,merge,sync,nextOf,back,get link(){return link},set link(x){link=x},get S(){return S},set S(x){S=x;save()},P,SP,day,fresh};
 })();
