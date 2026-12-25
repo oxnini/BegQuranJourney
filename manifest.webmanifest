@@ -1,7 +1,7 @@
 {
   "name": "Nooraniyah Companion",
   "short_name": "Nooraniyah",
-  "description": "Al-Qāʿida an-Nūrāniyya lessons 1–10 with tap-to-spell breakdowns and Sheikh Haqqani's reading.",
+  "description": "Al-Qāʿida an-Nūrāniyya lessons 1–17 with tap-to-spell breakdowns, a page of reading rules, and the surahs you are memorising, verse by verse.",
   "start_url": "./nooraniyah-companion.html",
   "scope": "./",
   "display": "standalone",

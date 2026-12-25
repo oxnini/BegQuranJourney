@@ -9,3 +9,4 @@ OUT=$("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=
 echo "$OUT"
 if [ -z "$OUT" ] || ! grep -q '^DONE' <<<"$OUT"; then echo "No DONE line: the checks didn't finish"; exit 1; fi
 if grep -q '^FAIL' <<<"$OUT"; then exit 1; fi
+python3 tools/build_sw.py --check
